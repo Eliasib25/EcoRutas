@@ -1,3 +1,4 @@
+import { colors } from "./constants/colors";
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
@@ -7,7 +8,26 @@ module.exports = {
   ],
   presets: [require("nativewind/preset")],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        light: {
+          primary: colors.light.primary,
+          background: colors.light.background,
+          title: colors.light.title,
+          subtitle: colors.light.subtitle,
+          text: colors.light.text,
+          icon: colors.light.icon,
+        },
+        dark: {
+          primary: colors.dark.primary,
+          background: colors.dark.background,
+          title: colors.dark.title,
+          subtitle: colors.dark.subtitle,
+          text: colors.dark.text,
+          icon: colors.dark.icon,
+        },
+      },
+    },
   },
   plugins: [],
 };
