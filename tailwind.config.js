@@ -12,6 +12,7 @@ module.exports = {
       colors: {
         light: {
           primary: colors.light.primary,
+          secondary: colors.light.secondary,
           background: colors.light.background,
           title: colors.light.title,
           subtitle: colors.light.subtitle,
@@ -20,6 +21,7 @@ module.exports = {
         },
         dark: {
           primary: colors.dark.primary,
+          secondary: colors.dark.secondary,
           background: colors.dark.background,
           title: colors.dark.title,
           subtitle: colors.dark.subtitle,
