@@ -1,0 +1,419 @@
+import CustomImage from "@/presentation/image/CustomImage";
+import ThemedButton from "@/presentation/theme/components/themed-button";
+import ThemedDropdown from "@/presentation/theme/components/themed-dropdown";
+import ThemedText from "@/presentation/theme/components/themed-text";
+import ThemedTextInput from "@/presentation/theme/components/themed-text-input";
+import { useThemeColor } from "@/presentation/theme/hooks/use-theme-color";
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { useFormik } from "formik";
+import React, { useState } from "react";
+import {
+    Alert,
+    KeyboardAvoidingView,
+    Platform,
+    Pressable,
+    ScrollView,
+    View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import * as Yup from "yup";
+
+// Opciones para dropdowns
+const IDENTIFICATION_TYPES = [
+  { label: "Cédula de Ciudadanía", value: "CC" },
+  { label: "Cédula de Extranjería", value: "CE" },
+  { label: "Pasaporte", value: "PASSPORT" },
+  { label: "Tarjeta de Identidad", value: "TI" },
+];
+
+const NEIGHBORHOODS = [
+  { label: "Centro", value: "centro" },
+  { label: "San Alonso", value: "san-alonso" },
+  { label: "Villa María", value: "villa-maria" },
+  { label: "El Silencio", value: "el-silencio" },
+  { label: "La Alcarraza", value: "la-alcarraza" },
+  { label: "Otra", value: "otra" },
+];
+
+// Esquema de validación con Yup
+const validationSchema = Yup.object().shape({
+  numeroIdentificacion: Yup.string()
+    .required("El número de identificación es requerido")
+    .matches(/^[0-9]+$/, "Solo se aceptan números")
+    .min(6, "Mínimo 6 dígitos")
+    .max(20, "Máximo 20 dígitos"),
+  tipoIdentificacion: Yup.string().required(
+    "Debe seleccionar un tipo de identificación",
+  ),
+  nombres: Yup.string()
+    .required("Los nombres son requeridos")
+    .min(3, "Mínimo 3 caracteres"),
+  apellidos: Yup.string()
+    .required("Los apellidos son requeridos")
+    .min(3, "Mínimo 3 caracteres"),
+  telefono: Yup.string()
+    .required("El número de teléfono es requerido")
+    .matches(/^[0-9]+$/, "Solo se aceptan números")
+    .length(10, "Debe tener exactamente 10 dígitos"),
+  email: Yup.string()
+    .required("El correo electrónico es requerido")
+    .email("Formato de email inválido"),
+  direccion: Yup.string()
+    .required("La dirección de residencia es requerida")
+    .min(5, "Mínimo 5 caracteres"),
+  barrio: Yup.string().required("Debe seleccionar un barrio"),
+  usuario: Yup.string()
+    .required("El usuario es requerido")
+    .matches(/^\S+$/, "El usuario no puede contener espacios")
+    .min(3, "Mínimo 3 caracteres"),
+  password: Yup.string()
+    .required("La contraseña es requerida")
+    .min(6, "Mínimo 6 caracteres"),
+  confirmPassword: Yup.string()
+    .required("Debe confirmar la contraseña")
+    .oneOf(
+      [Yup.ref("password")],
+      "Las contraseñas deben coincidir exactamente",
+    ),
+});
+
+interface RegisterFormValues {
+  numeroIdentificacion: string;
+  tipoIdentificacion: string;
+  nombres: string;
+  apellidos: string;
+  telefono: string;
+  email: string;
+  direccion: string;
+  barrio: string;
+  usuario: string;
+  password: string;
+  confirmPassword: string;
+}
+
+const Register = () => {
+  const router = useRouter();
+  const backgroundColor = useThemeColor({}, "background");
+  const fieldColor = useThemeColor({}, "background");
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Inicializar formik
+  const formik = useFormik<RegisterFormValues>({
+    initialValues: {
+      numeroIdentificacion: "",
+      tipoIdentificacion: "",
+      nombres: "",
+      apellidos: "",
+      telefono: "",
+      email: "",
+      direccion: "",
+      barrio: "",
+      usuario: "",
+      password: "",
+      confirmPassword: "",
+    },
+    validationSchema,
+    validateOnChange: true,
+    validateOnBlur: true,
+    onSubmit: async (values) => {
+      // Validar que todos los campos estén completados
+      if (
+        !values.numeroIdentificacion ||
+        !values.tipoIdentificacion ||
+        !values.nombres ||
+        !values.apellidos ||
+        !values.telefono ||
+        !values.email ||
+        !values.direccion ||
+        !values.barrio ||
+        !values.usuario ||
+        !values.password ||
+        !values.confirmPassword
+      ) {
+        Alert.alert("Campos requeridos", "Debe rellenar todos los campos");
+        return;
+      }
+
+      setIsLoading(true);
+      try {
+        // Simular delay de red (2 segundos)
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+
+        // Aquí iría la lógica de registro real
+        console.log("Registro exitoso:", values);
+
+        Alert.alert("Éxito", "¡Registro completado exitosamente!", [
+          {
+            text: "OK",
+            onPress: () => {
+              router.replace("/auth/Login");
+            },
+          },
+        ]);
+      } catch (error) {
+        Alert.alert("Error", "Ocurrió un error al registrarse");
+      } finally {
+        setIsLoading(false);
+      }
+    },
+  });
+
+  // Obtener error de un campo (si existe)
+  const getFieldError = (fieldName: keyof RegisterFormValues): string => {
+    return (formik.touched[fieldName] && formik.errors[fieldName]) || "";
+  };
+
+  // Navegar de regreso a Login
+  const handleBackPress = () => {
+    router.back();
+  };
+
+  return (
+    <SafeAreaView
+      className="flex-1"
+      style={{ backgroundColor: backgroundColor }}
+    >
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        className="flex-1"
+      >
+        <ScrollView style={{ backgroundColor: backgroundColor }}>
+          {/* Header */}
+          <View className="flex-row items-center justify-between gap-4 mx-4 my-4">
+            <Pressable
+              onPress={handleBackPress}
+              className="items-center justify-center w-10 h-10"
+            >
+              <Ionicons name="arrow-back" size={28} color="#4CD964" />
+            </Pressable>
+            <ThemedText type="h1" className="flex-1 font-bold text-center">
+              REGISTRARSE
+            </ThemedText>
+            <View className="w-10" />
+          </View>
+
+          {/* Imagen */}
+          <View className="items-center px-4 mb-6">
+            <CustomImage
+              width={328}
+              height={200}
+              source={require("../../../assets/images/auth/image-register.png")}
+              className="overflow-hidden rounded-[55.36px]"
+            />
+          </View>
+
+          {/* Formulario */}
+          <View className="items-center mx-4 mb-8">
+            {/* Tipo de identificación */}
+            <View className="w-full">
+              <ThemedDropdown
+                icon="layers"
+                options={IDENTIFICATION_TYPES}
+                placeholder="Tipo de identificación"
+                value={formik.values.tipoIdentificacion}
+                onChangeValue={formik.setFieldValue.bind(
+                  null,
+                  "tipoIdentificacion",
+                )}
+              />
+              {getFieldError("tipoIdentificacion") && (
+                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
+                  {getFieldError("tipoIdentificacion")}
+                </ThemedText>
+              )}
+            </View>
+
+            {/* Número de identificación */}
+            <View className="w-full">
+              <ThemedTextInput
+                placeholder="Número de identificación"
+                icon="finger-print"
+                value={formik.values.numeroIdentificacion}
+                onChangeText={formik.handleChange("numeroIdentificacion")}
+                onBlur={formik.handleBlur("numeroIdentificacion")}
+                editable={!isLoading}
+                keyboardType="numeric"
+              />
+              {getFieldError("numeroIdentificacion") && (
+                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
+                  {getFieldError("numeroIdentificacion")}
+                </ThemedText>
+              )}
+            </View>
+
+            {/* Nombres */}
+            <View className="w-full">
+              <ThemedTextInput
+                placeholder="Nombres"
+                icon="person"
+                value={formik.values.nombres}
+                onChangeText={formik.handleChange("nombres")}
+                onBlur={formik.handleBlur("nombres")}
+                editable={!isLoading}
+              />
+              {getFieldError("nombres") && (
+                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
+                  {getFieldError("nombres")}
+                </ThemedText>
+              )}
+            </View>
+
+            {/* Apellidos */}
+            <View className="w-full">
+              <ThemedTextInput
+                placeholder="Apellidos"
+                icon="pricetag"
+                value={formik.values.apellidos}
+                onChangeText={formik.handleChange("apellidos")}
+                onBlur={formik.handleBlur("apellidos")}
+                editable={!isLoading}
+              />
+              {getFieldError("apellidos") && (
+                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
+                  {getFieldError("apellidos")}
+                </ThemedText>
+              )}
+            </View>
+
+            {/* Número de teléfono */}
+            <View className="w-full">
+              <ThemedTextInput
+                placeholder="Número de teléfono"
+                icon="call"
+                value={formik.values.telefono}
+                onChangeText={formik.handleChange("telefono")}
+                onBlur={formik.handleBlur("telefono")}
+                editable={!isLoading}
+                keyboardType="phone-pad"
+              />
+              {getFieldError("telefono") && (
+                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
+                  {getFieldError("telefono")}
+                </ThemedText>
+              )}
+            </View>
+
+            {/* Email */}
+            <View className="w-full">
+              <ThemedTextInput
+                placeholder="Correo electrónico"
+                icon="mail"
+                value={formik.values.email}
+                onChangeText={formik.handleChange("email")}
+                onBlur={formik.handleBlur("email")}
+                editable={!isLoading}
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
+              {getFieldError("email") && (
+                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
+                  {getFieldError("email")}
+                </ThemedText>
+              )}
+            </View>
+
+            {/* Dirección */}
+            <View className="w-full">
+              <ThemedTextInput
+                placeholder="Dirección de residencia"
+                icon="home"
+                value={formik.values.direccion}
+                onChangeText={formik.handleChange("direccion")}
+                onBlur={formik.handleBlur("direccion")}
+                editable={!isLoading}
+              />
+              {getFieldError("direccion") && (
+                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
+                  {getFieldError("direccion")}
+                </ThemedText>
+              )}
+            </View>
+
+            {/* Barrio */}
+            <View className="w-full">
+              <ThemedDropdown
+                icon="map"
+                options={NEIGHBORHOODS}
+                placeholder="Barrio"
+                value={formik.values.barrio}
+                onChangeValue={formik.setFieldValue.bind(null, "barrio")}
+              />
+              {getFieldError("barrio") && (
+                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
+                  {getFieldError("barrio")}
+                </ThemedText>
+              )}
+            </View>
+
+            {/* Usuario */}
+            <View className="w-full">
+              <ThemedTextInput
+                placeholder="Usuario"
+                icon="person-circle"
+                value={formik.values.usuario}
+                onChangeText={formik.handleChange("usuario")}
+                onBlur={formik.handleBlur("usuario")}
+                editable={!isLoading}
+                autoCapitalize="none"
+              />
+              {getFieldError("usuario") && (
+                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
+                  {getFieldError("usuario")}
+                </ThemedText>
+              )}
+            </View>
+
+            {/* Contraseña */}
+            <View className="w-full">
+              <ThemedTextInput
+                placeholder="Contraseña"
+                icon="lock-closed"
+                value={formik.values.password}
+                onChangeText={formik.handleChange("password")}
+                onBlur={formik.handleBlur("password")}
+                editable={!isLoading}
+                secureTextEntry={true}
+              />
+              {getFieldError("password") && (
+                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
+                  {getFieldError("password")}
+                </ThemedText>
+              )}
+            </View>
+
+            {/* Confirmar contraseña */}
+            <View className="w-full">
+              <ThemedTextInput
+                placeholder="Confirmar contraseña"
+                icon="checkmark-done-circle"
+                value={formik.values.confirmPassword}
+                onChangeText={formik.handleChange("confirmPassword")}
+                onBlur={formik.handleBlur("confirmPassword")}
+                editable={!isLoading}
+                secureTextEntry={true}
+              />
+              {getFieldError("confirmPassword") && (
+                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
+                  {getFieldError("confirmPassword")}
+                </ThemedText>
+              )}
+            </View>
+
+            {/* Botón Registrarse */}
+            <View className="flex items-center w-10/12 mt-6">
+              <ThemedButton
+                onPress={() => formik.handleSubmit()}
+                disabled={isLoading}
+              >
+                {isLoading ? "Registrando..." : "Registrarse"}
+              </ThemedButton>
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+};
+
+export default Register;
