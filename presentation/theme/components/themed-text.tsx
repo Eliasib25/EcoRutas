@@ -11,7 +11,7 @@ interface Props extends TextProps {
 
 const TextStyle = {
   default: "font-normal",
-  h1: "text-4xl",
+  h1: "text-3xl",
   h2: "text-2xl",
   "semi-bold": "font-semibold",
   link: "font-normal underline",

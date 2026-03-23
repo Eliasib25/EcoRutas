@@ -38,7 +38,7 @@ const ThemedTextInput = ({ icon, style, ...rest }: Props) => {
           borderWidth: 2,
         }}
         {...rest}
-        className="flex-1 py-4 bg-white border border-collapse rounded-full shadow-2xl dark:bg-gray-800"
+        className="flex-1 py-4 bg-white border border-collapse rounded-full shadow-2xl dark:shadow-none dark:bg-gray-800"
       />
     </View>
   );

@@ -5,9 +5,18 @@ interface Props extends PressableProps {
   className?: string;
   children: string;
   disabled?: boolean;
+  textSize?: string;
+  fontBold?: boolean;
 }
 
-const ThemedButton = ({ className, children, disabled, ...rest }: Props) => {
+const ThemedButton = ({
+  className,
+  children,
+  disabled,
+  textSize,
+  fontBold = true,
+  ...rest
+}: Props) => {
   return (
     <Pressable
       className={`w-full bg-light-primary items-center rounded-full p-4 active:opacity-80 ${
@@ -16,7 +25,12 @@ const ThemedButton = ({ className, children, disabled, ...rest }: Props) => {
       disabled={disabled}
       {...rest}
     >
-      <Text className="text-2xl font-bold text-black"> {children}</Text>
+      <Text
+        className={`text-2xl ${fontBold ? "font-bold" : ""} text-black ${textSize}`}
+      >
+        {" "}
+        {children}
+      </Text>
     </Pressable>
   );
 };

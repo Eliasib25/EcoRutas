@@ -117,7 +117,7 @@ const Login = () => {
       console.log("Login exitoso con:", formData.usuario);
 
       // Navegar a pantalla principal (una vez que esté disponible)
-      // router.push("/(tabs)/home");
+      router.push("/(drawer)/map");
     } catch (error) {
       Alert.alert("Error", "Ocurrió un error al iniciar sesión");
     } finally {
@@ -127,11 +127,7 @@ const Login = () => {
 
   // Manejar navegación a registro
   const handleRegister = () => {
-    // router.push("/auth/Register");
-    Alert.alert(
-      "Información",
-      "La pantalla de registro se implementará próximamente",
-    );
+    router.push("/auth/Register");
   };
 
   return (
