@@ -137,7 +137,6 @@ const Login = () => {
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
-        className="flex-1"
       >
         <ScrollView style={{ backgroundColor: backgroundColor }}>
           <View className="items-center gap-6 mx-8 my-2">
