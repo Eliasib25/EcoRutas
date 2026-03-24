@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { DrawerActions } from "@react-navigation/native";
 import { useNavigation } from "expo-router";
 import React, { PropsWithChildren } from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ThemedText from "../theme/components/themed-text";
 import ThemedView from "../theme/components/themed-view";
@@ -11,9 +11,10 @@ import { useThemeColor } from "../theme/hooks/use-theme-color";
 interface Props extends PropsWithChildren {
   title?: string;
   withContainer?: boolean;
+  withSafeArea?: boolean;
 }
 
-const DrawerLayout = ({ children, withContainer = true, title }: Props) => {
+const DrawerLayout = ({ children, withSafeArea = true, title }: Props) => {
   const backgroundColor = useThemeColor({}, "background");
   const primaryColor = useThemeColor({}, "primary");
 
@@ -23,13 +24,45 @@ const DrawerLayout = ({ children, withContainer = true, title }: Props) => {
     Navigation.dispatch(DrawerActions.toggleDrawer);
   };
 
+  if (withSafeArea) {
+    return (
+      <SafeAreaView
+        className="flex-1"
+        style={{ backgroundColor: backgroundColor }}
+      >
+        <View className="flex-row items-center">
+          <View className="ml-2">
+            <Ionicons
+              name="menu"
+              size={46}
+              color={primaryColor}
+              onPress={openMenu}
+            />
+          </View>
+          {title && (
+            <View className="justify-center flex-1">
+              <ThemedText
+                type="h1"
+                numberOfLines={2}
+                adjustsFontSizeToFit={true}
+                className="font-bold text-center"
+              >
+                {title}
+              </ThemedText>
+            </View>
+          )}
+        </View>
+        <ThemedView className="items-center gap-6 mx-8 my-2">
+          {children}
+        </ThemedView>
+      </SafeAreaView>
+    );
+  }
+
   return (
-    <SafeAreaView
-      className="flex-1"
-      style={{ backgroundColor: backgroundColor }}
-    >
-      <View className="flex-row items-center">
-        <View className="ml-2">
+    <View className="flex-1 bg-light-background dark:bg-dark-background">
+      <View className="w-full h-full">
+        <View style={styles.menuButton}>
           <Ionicons
             name="menu"
             size={46}
@@ -37,27 +70,19 @@ const DrawerLayout = ({ children, withContainer = true, title }: Props) => {
             onPress={openMenu}
           />
         </View>
-        <View className="justify-center flex-1">
-          <ThemedText
-            type="h1"
-            numberOfLines={2}
-            adjustsFontSizeToFit={true}
-            className="font-bold text-center"
-          >
-            {title}
-          </ThemedText>
-        </View>
+        {children}
       </View>
-
-      {withContainer ? (
-        <ThemedView className="items-center gap-6 mx-8 my-2">
-          {children}
-        </ThemedView>
-      ) : (
-        children
-      )}
-    </SafeAreaView>
+    </View>
   );
 };
 
 export default DrawerLayout;
+
+const styles = StyleSheet.create({
+  menuButton: {
+    position: "absolute",
+    top: 40,
+    left: 8,
+    zIndex: 10,
+  },
+});
