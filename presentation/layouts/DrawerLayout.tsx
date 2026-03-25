@@ -14,7 +14,12 @@ interface Props extends PropsWithChildren {
   withSafeArea?: boolean;
 }
 
-const DrawerLayout = ({ children, withSafeArea = true, title }: Props) => {
+const DrawerLayout = ({
+  children,
+  withSafeArea = true,
+  withContainer = true,
+  title,
+}: Props) => {
   const backgroundColor = useThemeColor({}, "background");
   const primaryColor = useThemeColor({}, "primary");
 
@@ -52,9 +57,13 @@ const DrawerLayout = ({ children, withSafeArea = true, title }: Props) => {
             </View>
           )}
         </View>
-        <ThemedView className="items-center gap-6 mx-8 my-2">
-          {children}
-        </ThemedView>
+        {withContainer ? (
+          <ThemedView className="items-center gap-6 mx-8 my-2">
+            {children}
+          </ThemedView>
+        ) : (
+          <>{children}</>
+        )}
       </SafeAreaView>
     );
   }
