@@ -1,5 +1,5 @@
-import CustomDrawer from "@/presentation/drawer/CustomDrawer";
-import { useThemeColor } from "@/presentation/theme/hooks/use-theme-color";
+import CustomDrawer from "@/presentation/ui/drawer/CustomDrawer";
+import { useThemeColor } from "@/presentation/ui/theme/hooks/use-theme-color";
 import { Drawer } from "expo-router/drawer";
 import React from "react";
 

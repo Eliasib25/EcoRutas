@@ -1,7 +1,7 @@
 import { PermissionStatus } from "@/infrastructure/interfaces/location";
-import DrawerLayout from "@/presentation/layouts/DrawerLayout";
-import Permission from "@/presentation/permissions/Permission";
 import { usePermissionsStore } from "@/presentation/store/use-permissions";
+import DrawerLayout from "@/presentation/ui/layouts/DrawerLayout";
+import Permission from "@/presentation/ui/permissions/components/Permission";
 import { DrawerActions } from "@react-navigation/native";
 import { useNavigation } from "expo-router";
 import React, { useEffect, useState } from "react";

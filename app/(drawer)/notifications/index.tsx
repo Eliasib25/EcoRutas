@@ -1,5 +1,5 @@
-import DrawerLayout from "@/presentation/layouts/DrawerLayout";
-import Notification from "@/presentation/notifications/Notification";
+import DrawerLayout from "@/presentation/ui/layouts/DrawerLayout";
+import Notification from "@/presentation/ui/notifications/Notification";
 import React from "react";
 import { View } from "react-native";
 

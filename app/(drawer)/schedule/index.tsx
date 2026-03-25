@@ -1,4 +1,4 @@
-import DrawerLayout from "@/presentation/layouts/DrawerLayout";
+import DrawerLayout from "@/presentation/ui/layouts/DrawerLayout";
 import React from "react";
 import { Text } from "react-native";
 

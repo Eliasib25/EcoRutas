@@ -1,8 +1,8 @@
-import CustomImage from "@/presentation/image/CustomImage";
-import ThemedButton from "@/presentation/theme/components/themed-button";
-import ThemedText from "@/presentation/theme/components/themed-text";
-import ThemedTextInput from "@/presentation/theme/components/themed-text-input";
-import { useThemeColor } from "@/presentation/theme/hooks/use-theme-color";
+import CustomImage from "@/presentation/ui/image/CustomImage";
+import ThemedButton from "@/presentation/ui/theme/components/themed-button";
+import ThemedText from "@/presentation/ui/theme/components/themed-text";
+import ThemedTextInput from "@/presentation/ui/theme/components/themed-text-input";
+import { useThemeColor } from "@/presentation/ui/theme/hooks/use-theme-color";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {

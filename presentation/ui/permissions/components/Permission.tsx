@@ -1,10 +1,10 @@
+import { usePermissionsStore } from "@/presentation/store/use-permissions";
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { View } from "react-native";
-import { usePermissionsStore } from "../store/use-permissions";
-import ThemedButton from "../theme/components/themed-button";
-import ThemedText from "../theme/components/themed-text";
-import { useThemeColor } from "../theme/hooks/use-theme-color";
+import ThemedButton from "../../theme/components/themed-button";
+import ThemedText from "../../theme/components/themed-text";
+import { useThemeColor } from "../../theme/hooks/use-theme-color";
 
 const Permission = () => {
   const { locationStatus, requestLocationPermission } = usePermissionsStore();

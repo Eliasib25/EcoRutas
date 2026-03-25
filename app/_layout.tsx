@@ -8,8 +8,8 @@ import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
 import "../global.css";
 
-import { useColorScheme } from "@/presentation/theme/hooks/use-color-scheme";
-import { useThemeColor } from "@/presentation/theme/hooks/use-theme-color";
+import { useColorScheme } from "@/presentation/ui/theme/hooks/use-color-scheme";
+import { useThemeColor } from "@/presentation/ui/theme/hooks/use-theme-color";
 import { View } from "react-native";
 
 export const unstable_settings = {
