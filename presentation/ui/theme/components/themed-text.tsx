@@ -2,7 +2,7 @@ import React from "react";
 import { Text, TextProps } from "react-native";
 import { useThemeColor } from "../hooks/use-theme-color";
 
-type TextType = "default" | "h1" | "h2" | "semi-bold" | "link";
+type TextType = "default" | "italic" | "h1" | "h2" | "semi-bold" | "link";
 
 interface Props extends TextProps {
   className?: string;
@@ -11,6 +11,7 @@ interface Props extends TextProps {
 
 const TextStyle = {
   default: "font-normal",
+  italic: "italic",
   h1: "text-3xl",
   h2: "text-2xl",
   "semi-bold": "font-semibold",
