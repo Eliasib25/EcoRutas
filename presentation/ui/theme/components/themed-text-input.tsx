@@ -64,17 +64,21 @@ const ThemedTextInput = ({
 
   return (
     <View className="flex-row items-center gap-1">
-      <ThemedText
-        className="w-3/12 overflow-auto text-wrap"
-        adjustsFontSizeToFit
-        numberOfLines={2}
-      >
-        {nameInput}
-      </ThemedText>
+      {nameInput && (
+        <ThemedText
+          className="w-3/12 overflow-auto text-wrap"
+          adjustsFontSizeToFit
+          numberOfLines={2}
+        >
+          {nameInput}
+        </ThemedText>
+      )}
       <TextInput
         ref={inputRef}
         placeholderTextColor={textColor}
         numberOfLines={1}
+        onFocus={() => setisActive(true)}
+        onBlur={() => setisActive(false)}
         style={{
           color: textColor,
           borderColor: isActive ? primaryColor : "transparent",
