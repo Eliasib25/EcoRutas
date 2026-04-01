@@ -2,6 +2,7 @@ export const colors = {
   light: {
     primary: "#4CD964",
     secondary: "#70E67C",
+    tertiary: "#C3F2CB",
     background: "#FFFFFF",
     title: "#050505",
     subtitle: "#141414",
@@ -11,6 +12,7 @@ export const colors = {
   dark: {
     primary: "#4CD964",
     secondary: "#70E67C",
+    tertiary: "#C3F2CB",
     background: "#191919",
     title: "#FFFFFF",
     subtitle: "#CCCCCC",
