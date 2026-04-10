@@ -30,7 +30,8 @@ const ReportScreen = () => {
             <CustomImage
               width={243}
               height={211}
-              source={require("@/assets/images/reports/image-reports.png")}
+              source={require("@/assets/images/reports/image-report.png")}
+              className="rounded-xl"
             />
 
             <View className="flex-1 w-full gap-4 p-1">
