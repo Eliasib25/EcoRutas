@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useRef, useState } from "react";
-import { View } from "react-native";
+import { useColorScheme, View } from "react-native";
 import { Dropdown } from "react-native-element-dropdown";
 import { useThemeColor } from "../hooks/use-theme-color";
 
@@ -29,6 +29,7 @@ const ThemedDropdown = ({
   const primaryColor = useThemeColor({}, "primary");
   const textColor = useThemeColor({}, "text");
   const fieldColor = useThemeColor({}, "field");
+  const theme = useColorScheme();
 
   const [isFocus, setIsFocus] = useState(false);
   const dropdownRef = useRef<Dropdown>(null);
@@ -53,11 +54,13 @@ const ThemedDropdown = ({
           borderRadius: 100,
           paddingHorizontal: 10,
           backgroundColor: fieldColor,
-          shadowColor: "rgba(0, 0, 0, 0.35)",
-          shadowOffset: { width: 0, height: 12 },
-          shadowRadius: 38,
-          shadowOpacity: 1,
-          elevation: 12,
+          ...(theme === "light" && {
+            shadowColor: "rgba(0, 0, 0, 0.35)",
+            shadowOffset: { width: 0, height: 12 },
+            shadowRadius: 38,
+            shadowOpacity: 1,
+            elevation: 12,
+          }),
         }}
         placeholderStyle={{
           fontSize: 14,
