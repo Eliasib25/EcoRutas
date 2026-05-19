@@ -7,8 +7,9 @@ import { useThemeColor } from "@/presentation/ui/theme/hooks/use-theme-color";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useFormik } from "formik";
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -19,6 +20,9 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Yup from "yup";
 
+import { useAuthStore } from "@/presentation/store/use-auth";
+import { useZonesStore } from "@/presentation/store/use-zones";
+
 // Opciones para dropdowns
 const IDENTIFICATION_TYPES = [
   { label: "Cédula de Ciudadanía", value: "CC" },
@@ -27,22 +31,13 @@ const IDENTIFICATION_TYPES = [
   { label: "Tarjeta de Identidad", value: "TI" },
 ];
 
-const NEIGHBORHOODS = [
-  { label: "Centro", value: "centro" },
-  { label: "San Alonso", value: "san-alonso" },
-  { label: "Villa María", value: "villa-maria" },
-  { label: "El Silencio", value: "el-silencio" },
-  { label: "La Alcarraza", value: "la-alcarraza" },
-  { label: "Otra", value: "otra" },
-];
-
 // Esquema de validación con Yup
 const validationSchema = Yup.object().shape({
   numeroIdentificacion: Yup.string()
     .required("El número de identificación es requerido")
     .matches(/^[0-9]+$/, "Solo se aceptan números")
     .min(6, "Mínimo 6 dígitos")
-    .max(20, "Máximo 20 dígitos"),
+    .max(10, "Máximo 10 dígitos"),
   tipoIdentificacion: Yup.string().required(
     "Debe seleccionar un tipo de identificación",
   ),
@@ -66,7 +61,8 @@ const validationSchema = Yup.object().shape({
   usuario: Yup.string()
     .required("El usuario es requerido")
     .matches(/^\S+$/, "El usuario no puede contener espacios")
-    .min(3, "Mínimo 3 caracteres"),
+    .min(5, "Mínimo 5 caracteres")
+    .max(10, "Máximo 10 caracteres"),
   password: Yup.string()
     .required("La contraseña es requerida")
     .min(6, "Mínimo 6 caracteres"),
@@ -95,8 +91,23 @@ interface RegisterFormValues {
 const Register = () => {
   const router = useRouter();
   const backgroundColor = useThemeColor({}, "background");
-  const fieldColor = useThemeColor({}, "background");
   const [isLoading, setIsLoading] = useState(false);
+  const { register } = useAuthStore();
+  const {
+    zones,
+    isLoading: isZonesLoading,
+    errorMessage,
+    fetchZones,
+  } = useZonesStore();
+
+  useEffect(() => {
+    fetchZones();
+  }, [fetchZones]);
+
+  const zoneOptions = useMemo(
+    () => zones.map((zone) => ({ label: zone.name, value: zone.name })),
+    [zones],
+  );
 
   // Inicializar formik
   const formik = useFormik<RegisterFormValues>({
@@ -137,11 +148,26 @@ const Register = () => {
 
       setIsLoading(true);
       try {
-        // Simular delay de red (2 segundos)
-        await new Promise((resolve) => setTimeout(resolve, 2000));
+        const result = await register({
+          identificationtype: values.tipoIdentificacion,
+          identification: values.numeroIdentificacion,
+          names: values.nombres,
+          lastnames: values.apellidos,
+          email: values.email,
+          phone: values.telefono,
+          address: values.direccion,
+          neighborhood: values.barrio,
+          userName: values.usuario,
+          password: values.password,
+        });
 
-        // Aquí iría la lógica de registro real
-        console.log("Registro exitoso:", values);
+        if (!result.ok) {
+          Alert.alert(
+            "Error",
+            result.message || "Ocurrió un error al registrarse",
+          );
+          return;
+        }
 
         Alert.alert("Éxito", "¡Registro completado exitosamente!", [
           {
@@ -331,9 +357,22 @@ const Register = () => {
 
             {/* Barrio */}
             <View className="w-full">
+              {isZonesLoading ? (
+                <View className="flex-row items-center gap-2 px-4 py-2">
+                  <ActivityIndicator size="small" color="#4CD964" />
+                  <ThemedText className="text-sm">
+                    Cargando barrios...
+                  </ThemedText>
+                </View>
+              ) : null}
+              {errorMessage ? (
+                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
+                  {errorMessage}
+                </ThemedText>
+              ) : null}
               <ThemedDropdown
                 icon="map"
-                options={NEIGHBORHOODS}
+                options={zoneOptions}
                 placeholder="Barrio"
                 value={formik.values.barrio}
                 onChangeValue={formik.setFieldValue.bind(null, "barrio")}
