@@ -9,4 +9,5 @@ export interface User {
   address: string;
   neighborhood: string;
   userName: string;
+  routesIdentification?: number;
 }

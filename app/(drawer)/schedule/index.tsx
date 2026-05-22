@@ -2,7 +2,7 @@ import DrawerLayout from "@/presentation/ui/layouts/DrawerLayout";
 import Route from "@/presentation/ui/schedule/Route";
 import ThemedText from "@/presentation/ui/theme/components/themed-text";
 import { useThemeColor } from "@/presentation/ui/theme/hooks/use-theme-color";
-import { useProfileStore } from "@/presentation/store/use-profile";
+import { useAuthStore } from "@/presentation/store/use-auth";
 import React from "react";
 import { ScrollView, View } from "react-native";
 import { Calendar, LocaleConfig } from "react-native-calendars";
@@ -104,15 +104,8 @@ const generateMarkedDates = (frequency: RouteFrequency) => {
 };
 
 const ScheduleScreen = () => {
-  const profile = useProfileStore((state) => state.profile);
-  const loadProfile = useProfileStore((state) => state.loadProfile);
-  const route = routeScheduleMap[profile?.routesIdentification ?? 1] ?? routeScheduleMap[1];
-
-  React.useEffect(() => {
-    if (!profile) {
-      loadProfile();
-    }
-  }, [profile, loadProfile]);
+  const user = useAuthStore((state) => state.user);
+  const route = routeScheduleMap[user?.routesIdentification ?? 1] ?? routeScheduleMap[1];
 
   const markedDates = React.useMemo(
     () => generateMarkedDates(route.frequency),

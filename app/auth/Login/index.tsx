@@ -153,10 +153,10 @@ const Login = () => {
             flexGrow: 1,
             justifyContent: "center",
             alignItems: "center",
-            paddingVertical: 20,
+            marginHorizontal: 27,
           }}
         >
-          <View className="items-center gap-6 mx-8 my-2 w-full">
+          <View className="items-center w-full gap-6 mx-8 my-2">
             {/* Título */}
             <ThemedText type="h1" className="font-bold">
               INICIAR SESIÓN
