@@ -1,7 +1,7 @@
 import { authCheckStatus, authLogin } from "@/core/auth/actions/auth-actions";
 import {
-    AUTH_TOKEN_KEY,
-    AUTH_USER_KEY,
+  AUTH_TOKEN_KEY,
+  AUTH_USER_KEY,
 } from "@/core/auth/constants/auth-storage";
 import { User } from "@/core/auth/interface/user";
 import { SecureStorageAdapter } from "@/helpers/adapters/secure-storage.adapter";
