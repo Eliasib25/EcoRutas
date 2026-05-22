@@ -4,7 +4,7 @@ import ThemedButton from "@/presentation/ui/theme/components/themed-button";
 import ThemedDropdown from "@/presentation/ui/theme/components/themed-dropdown";
 import ThemedText from "@/presentation/ui/theme/components/themed-text";
 import ThemedTextInput from "@/presentation/ui/theme/components/themed-text-input";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useFormik } from "formik";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -17,14 +17,17 @@ import {
 } from "react-native";
 import * as Yup from "yup";
 
+import { createReport } from "@/core/report/actions/create-report";
 import { getReportTypes } from "@/core/report/actions/get-report-types";
 import { getColombiaDateTime } from "@/core/report/utils/get-colombia-date";
-import { useReportStore } from "@/presentation/store/use-report";
 
 const ReportScreen = () => {
-  const { submitReport } = useReportStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFormDisabled, setIsFormDisabled] = useState(false);
+
+  const createReportMutation = useMutation({
+    mutationFn: createReport,
+  });
 
   const reportTypesQuery = useQuery({
     queryKey: ["report-types"],
@@ -83,7 +86,7 @@ const ReportScreen = () => {
       if (isFormDisabled) return;
 
       setIsSubmitting(true);
-      const result = await submitReport({
+      const result = await createReportMutation.mutateAsync({
         type: values.type,
         problem: values.problem,
         address: values.address,
