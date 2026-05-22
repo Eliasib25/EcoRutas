@@ -5,6 +5,7 @@ import ThemedText from "@/presentation/ui/theme/components/themed-text";
 import ThemedTextInput from "@/presentation/ui/theme/components/themed-text-input";
 import { useThemeColor } from "@/presentation/ui/theme/hooks/use-theme-color";
 import { Ionicons } from "@expo/vector-icons";
+import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useFormik } from "formik";
 import React, { useEffect, useMemo, useState } from "react";
@@ -20,8 +21,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Yup from "yup";
 
+import { getZones } from "@/core/zones/actions/get-zones";
 import { useAuthStore } from "@/presentation/store/use-auth";
-import { useZonesStore } from "@/presentation/store/use-zones";
 
 // Opciones para dropdowns
 const IDENTIFICATION_TYPES = [
@@ -93,20 +94,34 @@ const Register = () => {
   const backgroundColor = useThemeColor({}, "background");
   const [isLoading, setIsLoading] = useState(false);
   const { register } = useAuthStore();
-  const {
-    zones,
-    isLoading: isZonesLoading,
-    errorMessage,
-    fetchZones,
-  } = useZonesStore();
+  const zonesQuery = useQuery({
+    queryKey: ["zones"],
+    queryFn: async () => {
+      const result = await getZones();
+      if (!result.ok) {
+        throw new Error(result.message || "No se pudieron cargar las zonas");
+      }
+      return result.zones;
+    },
+    retry: false,
+  });
 
   useEffect(() => {
-    fetchZones();
-  }, [fetchZones]);
+    if (zonesQuery.isError) {
+      Alert.alert(
+        "Error",
+        "En este momento no es posible registrar usuarios. Por favor, inténtalo más tarde.",
+      );
+    }
+  }, [zonesQuery.isError]);
 
   const zoneOptions = useMemo(
-    () => zones.map((zone) => ({ label: zone.name, value: zone.name })),
-    [zones],
+    () =>
+      (zonesQuery.data ?? []).map((zone) => ({
+        label: zone.name,
+        value: zone.name,
+      })),
+    [zonesQuery.data],
   );
 
   // Inicializar formik
@@ -148,6 +163,9 @@ const Register = () => {
 
       setIsLoading(true);
       try {
+        if (zonesQuery.isError) {
+          return;
+        }
         const result = await register({
           identificationtype: values.tipoIdentificacion,
           identification: values.numeroIdentificacion,
@@ -357,18 +375,13 @@ const Register = () => {
 
             {/* Barrio */}
             <View className="w-full">
-              {isZonesLoading ? (
+              {zonesQuery.isLoading ? (
                 <View className="flex-row items-center gap-2 px-4 py-2">
                   <ActivityIndicator size="small" color="#4CD964" />
                   <ThemedText className="text-sm">
                     Cargando barrios...
                   </ThemedText>
                 </View>
-              ) : null}
-              {errorMessage ? (
-                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
-                  {errorMessage}
-                </ThemedText>
               ) : null}
               <ThemedDropdown
                 icon="map"
