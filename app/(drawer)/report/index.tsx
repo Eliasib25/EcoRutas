@@ -4,17 +4,112 @@ import ThemedButton from "@/presentation/ui/theme/components/themed-button";
 import ThemedDropdown from "@/presentation/ui/theme/components/themed-dropdown";
 import ThemedText from "@/presentation/ui/theme/components/themed-text";
 import ThemedTextInput from "@/presentation/ui/theme/components/themed-text-input";
-import React from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { useFormik } from "formik";
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  View,
+} from "react-native";
+import * as Yup from "yup";
 
-const problemTypes = [
-  { label: "Operacional", value: "operational" },
-  { label: "Tráfico", value: "traffic" },
-  { label: "Basura", value: "garbage" },
-  { label: "Baches", value: "potholes" },
-];
+import { getColombiaDateTime } from "@/core/report/utils/get-colombia-date";
+import { useReportStore } from "@/presentation/store/use-report";
 
 const ReportScreen = () => {
+  const {
+    types,
+    isLoadingTypes,
+    errorMessage,
+    fetchReportTypes,
+    submitReport,
+  } = useReportStore();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isFormDisabled, setIsFormDisabled] = useState(false);
+
+  useEffect(() => {
+    const loadTypes = async () => {
+      const ok = await fetchReportTypes();
+      if (!ok) {
+        Alert.alert(
+          "Error",
+          "En este momento no es posible crear reportes. Por favor, inténtalo más tarde.",
+        );
+        setIsFormDisabled(true);
+      }
+    };
+
+    loadTypes();
+  }, [fetchReportTypes]);
+
+  const typeOptions = useMemo(
+    () => types.map((type) => ({ label: type, value: type })),
+    [types],
+  );
+
+  const validationSchema = Yup.object().shape({
+    type: Yup.string().required("El tipo de problema es requerido"),
+    problem: Yup.string()
+      .required("La descripción es requerida")
+      .min(10, "Mínimo 10 caracteres")
+      .max(120, "Máximo 120 caracteres"),
+    address: Yup.string()
+      .required("La dirección es requerida")
+      .min(5, "Mínimo 5 caracteres"),
+  });
+
+  const formik = useFormik({
+    initialValues: {
+      type: "",
+      problem: "",
+      address: "",
+    },
+    validationSchema,
+    validateOnChange: true,
+    validateOnBlur: true,
+    onSubmit: async (values, actions) => {
+      if (isFormDisabled) return;
+
+      setIsSubmitting(true);
+      const result = await submitReport({
+        type: values.type,
+        problem: values.problem,
+        address: values.address,
+        date: getColombiaDateTime(),
+      });
+      setIsSubmitting(false);
+
+      if (!result.ok) {
+        Alert.alert("Error", result.message || "Ocurrió un error al enviar");
+        return;
+      }
+
+      Alert.alert(
+        "¡Gracias por tu reporte!",
+        "Tu reporte ha sido enviado exitosamente.",
+      );
+      actions.resetForm();
+    },
+  });
+
+  const handleSubmit = async () => {
+    const errors = await formik.validateForm();
+    if (Object.keys(errors).length > 0) {
+      Alert.alert(
+        "Campos incompletos",
+        "Por favor, completa todos los campos antes de continuar.",
+      );
+      return;
+    }
+
+    formik.handleSubmit();
+  };
+
+  const isDisabled = isFormDisabled || isLoadingTypes || isSubmitting;
+
   return (
     <DrawerLayout withContainer={false} title="REPORTES">
       <KeyboardAvoidingView
@@ -37,16 +132,36 @@ const ReportScreen = () => {
             <View className="flex-1 w-full gap-4 p-1">
               <View className="flex-row items-center gap-1 ml-2">
                 <ThemedText>Tipo de problema:</ThemedText>
-                <ThemedDropdown options={problemTypes} className="flex-1" />
+                {isLoadingTypes ? (
+                  <ActivityIndicator size="small" color="#4CD964" />
+                ) : null}
+                <ThemedDropdown
+                  options={typeOptions}
+                  className="flex-1"
+                  value={formik.values.type}
+                  onChangeValue={(value) => formik.setFieldValue("type", value)}
+                />
               </View>
               <ThemedTextInput
                 multiline
                 numberOfLines={5}
                 placeholder="Descripción del problema"
                 aria-expanded
+                value={formik.values.problem}
+                onChangeText={formik.handleChange("problem")}
+                onBlur={formik.handleBlur("problem")}
+                editable={!isDisabled}
               />
-              <ThemedTextInput placeholder="Dirección" />
-              <ThemedButton>Enviar</ThemedButton>
+              <ThemedTextInput
+                placeholder="Dirección"
+                value={formik.values.address}
+                onChangeText={formik.handleChange("address")}
+                onBlur={formik.handleBlur("address")}
+                editable={!isDisabled}
+              />
+              <ThemedButton onPress={handleSubmit} disabled={isDisabled}>
+                {isSubmitting ? "Enviando…" : "Enviar"}
+              </ThemedButton>
             </View>
           </View>
         </ScrollView>
