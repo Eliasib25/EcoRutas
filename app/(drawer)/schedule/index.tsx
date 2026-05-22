@@ -86,15 +86,9 @@ const ScheduleScreen = () => {
               arrowColor: "#00647A",
             }}
             markedDates={{
-              "2026-04-06": {
-                selected: true,
-                marked: true,
-              },
-              "2026-04-08": { marked: true },
-              "2026-04-10": {
-                selected: true,
-                marked: true,
-              },
+              "2026-04-06": { selected: true, marked: true},
+              "2026-04-08": { selected: true, marked: true },
+              "2026-04-10": { selected: true, marked: true},
             }}
           />
           <ThemedText type="h1" className="text-center">
