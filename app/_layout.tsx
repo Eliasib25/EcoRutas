@@ -3,11 +3,13 @@ import {
     DefaultTheme,
     ThemeProvider,
 } from "@react-navigation/native";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
 import "../global.css";
 
+import { queryClient } from "@/core/query/query-client";
 import { useAuthStore } from "@/presentation/store/use-auth";
 import { useColorScheme } from "@/presentation/ui/theme/hooks/use-color-scheme";
 import { useThemeColor } from "@/presentation/ui/theme/hooks/use-theme-color";
@@ -45,16 +47,18 @@ export default function RootLayout() {
   }, [router, segments, status]);
 
   return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <View style={{ backgroundColor }} className="flex-1">
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            animation: "slide_from_right",
-          }}
-        ></Stack>
-        <StatusBar style="auto" />
-      </View>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
+        <View style={{ backgroundColor }} className="flex-1">
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              animation: "slide_from_right",
+            }}
+          ></Stack>
+          <StatusBar style="auto" />
+        </View>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }

@@ -4,6 +4,7 @@ import ThemedButton from "@/presentation/ui/theme/components/themed-button";
 import ThemedDropdown from "@/presentation/ui/theme/components/themed-dropdown";
 import ThemedText from "@/presentation/ui/theme/components/themed-text";
 import ThemedTextInput from "@/presentation/ui/theme/components/themed-text-input";
+import { useQuery } from "@tanstack/react-query";
 import { useFormik } from "formik";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -16,38 +17,46 @@ import {
 } from "react-native";
 import * as Yup from "yup";
 
+import { getReportTypes } from "@/core/report/actions/get-report-types";
 import { getColombiaDateTime } from "@/core/report/utils/get-colombia-date";
 import { useReportStore } from "@/presentation/store/use-report";
 
 const ReportScreen = () => {
-  const {
-    types,
-    isLoadingTypes,
-    errorMessage,
-    fetchReportTypes,
-    submitReport,
-  } = useReportStore();
+  const { submitReport } = useReportStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFormDisabled, setIsFormDisabled] = useState(false);
 
-  useEffect(() => {
-    const loadTypes = async () => {
-      const ok = await fetchReportTypes();
-      if (!ok) {
-        Alert.alert(
-          "Error",
-          "En este momento no es posible crear reportes. Por favor, inténtalo más tarde.",
+  const reportTypesQuery = useQuery({
+    queryKey: ["report-types"],
+    queryFn: async () => {
+      const result = await getReportTypes();
+      if (!result.ok) {
+        throw new Error(
+          result.message || "No se pudieron cargar los tipos de reporte",
         );
-        setIsFormDisabled(true);
       }
-    };
+      return result.types;
+    },
+    retry: false,
+  });
 
-    loadTypes();
-  }, [fetchReportTypes]);
+  useEffect(() => {
+    if (reportTypesQuery.isError) {
+      Alert.alert(
+        "Error",
+        "En este momento no es posible crear reportes. Por favor, inténtalo más tarde.",
+      );
+      setIsFormDisabled(true);
+    }
+  }, [reportTypesQuery.isError]);
 
   const typeOptions = useMemo(
-    () => types.map((type) => ({ label: type, value: type })),
-    [types],
+    () =>
+      (reportTypesQuery.data ?? []).map((type) => ({
+        label: type,
+        value: type,
+      })),
+    [reportTypesQuery.data],
   );
 
   const validationSchema = Yup.object().shape({
@@ -108,7 +117,8 @@ const ReportScreen = () => {
     formik.handleSubmit();
   };
 
-  const isDisabled = isFormDisabled || isLoadingTypes || isSubmitting;
+  const isDisabled =
+    isFormDisabled || reportTypesQuery.isLoading || isSubmitting;
 
   return (
     <DrawerLayout withContainer={false} title="REPORTES">
@@ -132,7 +142,7 @@ const ReportScreen = () => {
             <View className="flex-1 w-full gap-4 p-1">
               <View className="flex-row items-center gap-1 ml-2">
                 <ThemedText>Tipo de problema:</ThemedText>
-                {isLoadingTypes ? (
+                {reportTypesQuery.isLoading ? (
                   <ActivityIndicator size="small" color="#4CD964" />
                 ) : null}
                 <ThemedDropdown
