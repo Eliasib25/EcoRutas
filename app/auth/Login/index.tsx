@@ -6,12 +6,12 @@ import { useThemeColor } from "@/presentation/ui/theme/hooks/use-theme-color";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    View,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -145,9 +145,18 @@ const Login = () => {
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={{ flex: 1 }}
       >
-        <ScrollView style={{ backgroundColor: backgroundColor }}>
-          <View className="items-center gap-6 mx-8 my-2">
+        <ScrollView
+          style={{ backgroundColor: backgroundColor }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: "center",
+            alignItems: "center",
+            paddingVertical: 20,
+          }}
+        >
+          <View className="items-center gap-6 mx-8 my-2 w-full">
             {/* Título */}
             <ThemedText type="h1" className="font-bold">
               INICIAR SESIÓN
