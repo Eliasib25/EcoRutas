@@ -5,7 +5,7 @@ import ThemedText from "@/presentation/ui/theme/components/themed-text";
 import ThemedTextInput from "@/presentation/ui/theme/components/themed-text-input";
 import { useThemeColor } from "@/presentation/ui/theme/hooks/use-theme-color";
 import { Ionicons } from "@expo/vector-icons";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useFormik } from "formik";
 import React, { useEffect, useMemo, useState } from "react";
@@ -21,8 +21,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Yup from "yup";
 
+import { authRegister } from "@/core/auth/actions/auth-actions";
 import { getZones } from "@/core/zones/actions/get-zones";
-import { useAuthStore } from "@/presentation/store/use-auth";
 
 // Opciones para dropdowns
 const IDENTIFICATION_TYPES = [
@@ -93,7 +93,6 @@ const Register = () => {
   const router = useRouter();
   const backgroundColor = useThemeColor({}, "background");
   const [isLoading, setIsLoading] = useState(false);
-  const { register } = useAuthStore();
   const zonesQuery = useQuery({
     queryKey: ["zones"],
     queryFn: async () => {
@@ -123,6 +122,10 @@ const Register = () => {
       })),
     [zonesQuery.data],
   );
+
+  const registerMutation = useMutation({
+    mutationFn: authRegister,
+  });
 
   // Inicializar formik
   const formik = useFormik<RegisterFormValues>({
@@ -166,7 +169,7 @@ const Register = () => {
         if (zonesQuery.isError) {
           return;
         }
-        const result = await register({
+        const result = await registerMutation.mutateAsync({
           identificationtype: values.tipoIdentificacion,
           identification: values.numeroIdentificacion,
           names: values.nombres,
