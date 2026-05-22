@@ -2,9 +2,10 @@ import DrawerLayout from "@/presentation/ui/layouts/DrawerLayout";
 import ThemedButton from "@/presentation/ui/theme/components/themed-button";
 import ThemedText from "@/presentation/ui/theme/components/themed-text";
 import ThemedTextInput from "@/presentation/ui/theme/components/themed-text-input";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Formik } from "formik";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -15,9 +16,11 @@ import {
 } from "react-native";
 import * as Yup from "yup";
 
-import { UpdateProfilePayload } from "@/core/profile/actions/update-profile";
+import { AUTH_USER_KEY } from "@/core/auth/constants/auth-storage";
+import { getProfile } from "@/core/profile/actions/get-profile";
+import { updateProfile, UpdateProfilePayload } from "@/core/profile/actions/update-profile";
+import { SecureStorageAdapter } from "@/helpers/adapters/secure-storage.adapter";
 import { useAuthStore } from "@/presentation/store/use-auth";
-import { useProfileStore } from "@/presentation/store/use-profile";
 
 interface ProfileFormValues {
   names: string;
@@ -88,27 +91,48 @@ const validationSchema = Yup.object().shape({
 });
 
 const ProfileSettingScreen = () => {
-  const { profile, isLoading, errorMessage, loadProfile, saveProfile } =
-    useProfileStore();
   const { logout } = useAuthStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    loadProfile();
-  }, [loadProfile]);
+  const profileQuery = useQuery({
+    queryKey: ["profile"],
+    queryFn: async () => {
+      const result = await getProfile();
+      if (!result.ok || !result.profile) {
+        throw new Error(
+          result.message || "No se encontro informacion del usuario",
+        );
+      }
+      return result.profile;
+    },
+    retry: false,
+  });
+
+  const updateProfileMutation = useMutation({
+    mutationFn: async (payload: UpdateProfilePayload) => {
+      return updateProfile(payload);
+    },
+    onSuccess: async (result) => {
+      if (result.ok && result.profile) {
+        await SecureStorageAdapter.setObject(AUTH_USER_KEY, result.profile);
+        queryClient.setQueryData(["profile"], result.profile);
+      }
+    },
+  });
 
   const initialValues = useMemo<ProfileFormValues>(
     () => ({
-      names: profile?.names ?? "",
-      lastnames: profile?.lastnames ?? "",
-      phone: profile?.phone ?? "",
-      email: profile?.email ?? "",
-      address: profile?.address ?? "",
+      names: profileQuery.data?.names ?? "",
+      lastnames: profileQuery.data?.lastnames ?? "",
+      phone: profileQuery.data?.phone ?? "",
+      email: profileQuery.data?.email ?? "",
+      address: profileQuery.data?.address ?? "",
       currentPassword: "",
       newPassword: "",
       confirmPassword: "",
     }),
-    [profile],
+    [profileQuery.data],
   );
 
   const handleExpiredSession = async () => {
@@ -130,19 +154,25 @@ const ProfileSettingScreen = () => {
             validateOnBlur={true}
             enableReinitialize={true}
             onSubmit={async (values, actions) => {
-              if (!profile) {
+              if (!profileQuery.data) {
                 return;
               }
 
               const payload: UpdateProfilePayload = {};
 
-              if (values.names !== profile.names) payload.names = values.names;
-              if (values.lastnames !== profile.lastnames) {
+              if (values.names !== profileQuery.data.names) {
+                payload.names = values.names;
+              }
+              if (values.lastnames !== profileQuery.data.lastnames) {
                 payload.lastnames = values.lastnames;
               }
-              if (values.phone !== profile.phone) payload.phone = values.phone;
-              if (values.email !== profile.email) payload.email = values.email;
-              if (values.address !== profile.address) {
+              if (values.phone !== profileQuery.data.phone) {
+                payload.phone = values.phone;
+              }
+              if (values.email !== profileQuery.data.email) {
+                payload.email = values.email;
+              }
+              if (values.address !== profileQuery.data.address) {
                 payload.address = values.address;
               }
 
@@ -161,7 +191,7 @@ const ProfileSettingScreen = () => {
               }
 
               setIsSubmitting(true);
-              const result = await saveProfile(payload);
+              const result = await updateProfileMutation.mutateAsync(payload);
               setIsSubmitting(false);
 
               if (!result.ok) {
@@ -199,7 +229,7 @@ const ProfileSettingScreen = () => {
               errors,
             }) => (
               <View className="items-center gap-6 mx-8 my-2">
-                {isLoading ? (
+                {profileQuery.isLoading ? (
                   <View className="flex-row items-center gap-2">
                     <ActivityIndicator size="small" color="#4CD964" />
                     <ThemedText className="text-sm">
@@ -207,9 +237,11 @@ const ProfileSettingScreen = () => {
                     </ThemedText>
                   </View>
                 ) : null}
-                {errorMessage ? (
+                {profileQuery.isError ? (
                   <ThemedText className="text-sm text-red-500">
-                    {errorMessage}
+                    {profileQuery.error instanceof Error
+                      ? profileQuery.error.message
+                      : "Error al cargar el perfil"}
                   </ThemedText>
                 ) : null}
                 <ThemedTextInput
