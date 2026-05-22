@@ -62,7 +62,13 @@ const ReportScreen = () => {
     [reportTypesQuery.data],
   );
 
-  const validationSchema = Yup.object().shape({
+  type ReportFormValues = {
+    type: string;
+    problem: string;
+    address: string;
+  };
+
+  const validationSchema = Yup.object<ReportFormValues>().shape({
     type: Yup.string().required("El tipo de problema es requerido"),
     problem: Yup.string()
       .required("La descripción es requerida")
@@ -73,7 +79,7 @@ const ReportScreen = () => {
       .min(5, "Mínimo 5 caracteres"),
   });
 
-  const formik = useFormik({
+  const formik = useFormik<ReportFormValues>({
     initialValues: {
       type: "",
       problem: "",
@@ -107,13 +113,18 @@ const ReportScreen = () => {
     },
   });
 
+  const getFieldError = (fieldName: keyof ReportFormValues) =>
+    (formik.touched[fieldName] && formik.errors[fieldName]) || "";
+
   const handleSubmit = async () => {
     const errors = await formik.validateForm();
+    formik.setTouched({
+      type: true,
+      problem: true,
+      address: true,
+    });
+
     if (Object.keys(errors).length > 0) {
-      Alert.alert(
-        "Campos incompletos",
-        "Por favor, completa todos los campos antes de continuar.",
-      );
       return;
     }
 
@@ -155,6 +166,11 @@ const ReportScreen = () => {
                   onChangeValue={(value) => formik.setFieldValue("type", value)}
                 />
               </View>
+              {getFieldError("type") ? (
+                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
+                  {getFieldError("type")}
+                </ThemedText>
+              ) : null}
               <ThemedTextInput
                 multiline
                 numberOfLines={5}
@@ -165,6 +181,11 @@ const ReportScreen = () => {
                 onBlur={formik.handleBlur("problem")}
                 editable={!isDisabled}
               />
+              {getFieldError("problem") ? (
+                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
+                  {getFieldError("problem")}
+                </ThemedText>
+              ) : null}
               <ThemedTextInput
                 placeholder="Dirección"
                 value={formik.values.address}
@@ -172,6 +193,11 @@ const ReportScreen = () => {
                 onBlur={formik.handleBlur("address")}
                 editable={!isDisabled}
               />
+              {getFieldError("address") ? (
+                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
+                  {getFieldError("address")}
+                </ThemedText>
+              ) : null}
               <ThemedButton onPress={handleSubmit} disabled={isDisabled}>
                 {isSubmitting ? "Enviando…" : "Enviar"}
               </ThemedButton>
