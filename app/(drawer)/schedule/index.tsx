@@ -2,10 +2,12 @@ import DrawerLayout from "@/presentation/ui/layouts/DrawerLayout";
 import Route from "@/presentation/ui/schedule/Route";
 import ThemedText from "@/presentation/ui/theme/components/themed-text";
 import { useThemeColor } from "@/presentation/ui/theme/hooks/use-theme-color";
-import { useAuthStore } from "@/presentation/store/use-auth";
 import React from "react";
-import { ScrollView, View } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
 import { Calendar, LocaleConfig } from "react-native-calendars";
+
+import { useUserRouteQuery } from "@/core/schedule/hooks/use-user-route";
+import { getCurrentWeekDatesForFrequency } from "@/core/schedule/utils/get-current-week-dates";
 
 LocaleConfig.locales["es"] = {
   monthNames: [
@@ -51,70 +53,46 @@ LocaleConfig.locales["es"] = {
 
 LocaleConfig.defaultLocale = "es";
 
-type RouteFrequency = "L-M-V" | "M-J-S";
-
-interface RouteSchedule {
-  id: number;
-  routeName: string;
-  hour: string;
-  frequency: RouteFrequency;
-}
-
-const routeScheduleMap: Record<number, RouteSchedule> = {
-  1: { id: 1, routeName: "Ruta 1", hour: "08:00 A.M.", frequency: "L-M-V" },
-  2: { id: 2, routeName: "Ruta 2", hour: "10:00 A.M.", frequency: "M-J-S" },
-};
-
-const getWeekdaysForFrequency = (frequency: RouteFrequency) => {
-  if (frequency === "L-M-V") {
-    return [1, 3, 5];
-  }
-  return [2, 4, 6];
-};
-
-const formatDateKey = (date: Date) => date.toISOString().split("T")[0];
-
-const generateMarkedDates = (frequency: RouteFrequency) => {
-  const weekdays = getWeekdaysForFrequency(frequency);
-  const markedDates: Record<string, { selected: boolean; marked: boolean }> = {};
-  const today = new Date();
-  const dayOfWeek = today.getDay();
-
-  // Calcular el inicio de la semana vigente desde hoy hacia adelante.
-  const weekStart = new Date(today);
-  weekStart.setDate(today.getDate() - ((dayOfWeek + 6) % 7));
-
-  for (let i = dayOfWeek === 0 ? 0 : dayOfWeek; i < 7; i += 1) {
-    const currentDate = new Date(weekStart);
-    currentDate.setDate(weekStart.getDate() + i);
-
-    if (currentDate < today) {
-      continue;
-    }
-
-    if (weekdays.includes(currentDate.getDay())) {
-      markedDates[formatDateKey(currentDate)] = {
-        selected: true,
-        marked: true,
-      };
-    }
-  }
-
-  return markedDates;
+const toDisplayHour = (value: string) => {
+  const withoutSeconds = value.replace(/:00(?=\s*[ap]\.?(?:m\.?))$/i, "");
+  const withoutTrailingSeconds = withoutSeconds.replace(/:00$/, "");
+  return withoutTrailingSeconds.replace(/\b(a\.?m\.?|p\.?m\.?)\b/gi, (match) =>
+    match.toUpperCase(),
+  );
 };
 
 const ScheduleScreen = () => {
-  const user = useAuthStore((state) => state.user);
-  const route = routeScheduleMap[user?.routesIdentification ?? 1] ?? routeScheduleMap[1];
-
-  const markedDates = React.useMemo(
-    () => generateMarkedDates(route.frequency),
-    [route.frequency],
-  );
-
   const primaryColor = useThemeColor({}, "primary");
   const secondaryColor = useThemeColor({}, "secondary");
   const tertiaryColor = useThemeColor({}, "tertiary");
+
+  const routeQuery = useUserRouteQuery();
+  const route = routeQuery.data;
+
+  const markedDates = React.useMemo(() => {
+    if (!route?.frecuency) return {};
+    const dates = getCurrentWeekDatesForFrequency(route.frecuency);
+    return dates.reduce(
+      (acc, date) => {
+        acc[date] = {
+          selected: true,
+          marked: true,
+          selectedColor: secondaryColor,
+          selectedTextColor: "#000",
+        };
+        return acc;
+      },
+      {} as Record<
+        string,
+        {
+          selected: boolean;
+          marked: boolean;
+          selectedColor: string;
+          selectedTextColor: string;
+        }
+      >,
+    );
+  }, [route?.frecuency, secondaryColor]);
 
   return (
     <DrawerLayout withContainer={false} title="CALENDARIO DE RECOLECCIÓN">
@@ -131,10 +109,9 @@ const ScheduleScreen = () => {
               calendarBackground: tertiaryColor,
               monthTextColor: "#00647A",
               textSectionTitleColor: "#00647A",
-              selectedDayBackgroundColor: "#00647A",
+              selectedDayBackgroundColor: secondaryColor,
               selectedDayTextColor: "#fff",
-              todayTextColor: "#000",
-              todayBackgroundColor: secondaryColor,
+              todayTextColor: "#00647A",
               dayTextColor: "#000",
               textDisabledColor: "#000",
               dotColor: primaryColor,
@@ -145,7 +122,30 @@ const ScheduleScreen = () => {
           <ThemedText type="h1" className="text-center">
             Hoy
           </ThemedText>
-          <Route routeName={route.routeName} hour={route.hour} />
+          {routeQuery.isLoading ? (
+            <View className="flex-row items-center gap-2">
+              <ActivityIndicator size="small" color="#4CD964" />
+              <ThemedText className="text-sm">Cargando ruta...</ThemedText>
+            </View>
+          ) : null}
+          {routeQuery.isError ? (
+            <ThemedText className="text-sm text-center">
+              {routeQuery.error instanceof Error
+                ? routeQuery.error.message
+                : "No fue posible cargar la ruta"}
+            </ThemedText>
+          ) : null}
+          {!routeQuery.isLoading && !routeQuery.isError && !route ? (
+            <ThemedText className="text-sm text-center">
+              Usuario sin ruta asociada
+            </ThemedText>
+          ) : null}
+          {route ? (
+            <Route
+              routeName={route.name}
+              hour={toDisplayHour(route.startTime)}
+            />
+          ) : null}
         </View>
       </ScrollView>
     </DrawerLayout>
