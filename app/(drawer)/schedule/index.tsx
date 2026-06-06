@@ -7,7 +7,10 @@ import { ActivityIndicator, ScrollView, View } from "react-native";
 import { Calendar, LocaleConfig } from "react-native-calendars";
 
 import { useUserRouteQuery } from "@/core/schedule/hooks/use-user-route";
-import { getCurrentWeekDatesForFrequency } from "@/core/schedule/utils/get-current-week-dates";
+import {
+  getCurrentWeekDatesForFrequency,
+  isFrequencyOnToday,
+} from "@/core/schedule/utils/get-current-week-dates";
 
 LocaleConfig.locales["es"] = {
   monthNames: [
@@ -94,6 +97,11 @@ const ScheduleScreen = () => {
     );
   }, [route?.frecuency, secondaryColor]);
 
+  const isTodayARouteDay = React.useMemo(
+    () => (route ? isFrequencyOnToday(route.frecuency) : false),
+    [route?.frecuency],
+  );
+
   return (
     <DrawerLayout withContainer={false} title="CALENDARIO DE RECOLECCIÓN">
       <ScrollView>
@@ -136,15 +144,20 @@ const ScheduleScreen = () => {
             </ThemedText>
           ) : null}
           {!routeQuery.isLoading && !routeQuery.isError && !route ? (
-            <ThemedText className="text-sm text-center">
-              Usuario sin ruta asociada
+            <ThemedText className="text-lg text-center">
+              !Ups¡ al parecer no tienes una ruta asignada...
             </ThemedText>
           ) : null}
-          {route ? (
+          {route && isTodayARouteDay ? (
             <Route
               routeName={route.name}
               hour={toDisplayHour(route.startTime)}
             />
+          ) : null}
+          {route && !isTodayARouteDay ? (
+            <ThemedText className="text-lg text-center text-gray-500">
+              Hoy no pasa el camión recolector
+            </ThemedText>
           ) : null}
         </View>
       </ScrollView>

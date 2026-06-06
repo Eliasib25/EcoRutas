@@ -62,3 +62,13 @@ export const getCurrentWeekDatesForFrequency = (frequency: string) => {
 
   return dates;
 };
+
+export const isFrequencyOnToday = (frequency: string): boolean => {
+  const parts = splitFrequency(frequency);
+  const weekdaySet = new Set(
+    parts
+      .map((value) => WEEKDAY_MAP[value])
+      .filter((value) => value !== undefined),
+  );
+  return weekdaySet.has(new Date().getDay());
+};
