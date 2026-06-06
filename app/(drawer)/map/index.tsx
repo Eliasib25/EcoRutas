@@ -3,12 +3,31 @@ import { useRouteRealtime } from "@/core/map/hooks/use-route-realtime";
 import { PermissionStatus } from "@/infrastructure/interfaces/location";
 import { usePermissionsStore } from "@/presentation/store/use-permissions";
 import DrawerLayout from "@/presentation/ui/layouts/DrawerLayout";
+import FAB from "@/presentation/ui/map/FAB";
 import Permission from "@/presentation/ui/permissions/components/Permission";
 import ThemedText from "@/presentation/ui/theme/components/themed-text";
 import { useColorScheme } from "@/presentation/ui/theme/hooks/use-color-scheme";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from "react-native-maps";
+
+const truckIcon = require("@/assets/images/garbage-truck.png");
+
+const haversineMeters = (
+  a: { lat: number; lng: number },
+  b: { lat: number; lng: number },
+): number => {
+  const toRad = (value: number) => (value * Math.PI) / 180;
+  const R = 6371000;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const lat1 = toRad(a.lat);
+  const lat2 = toRad(b.lat);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+};
 
 const MapsScreen = () => {
   const { locationStatus, checkLocationPermission } = usePermissionsStore();
@@ -36,8 +55,76 @@ const MapsScreen = () => {
     };
   }, []);
 
-  const { position, waypoints, path, loading, error, active } =
+  const { position, waypoints, path, loading, error, active, stale } =
     useRouteRealtime();
+
+  const mapRef = useRef<MapView>(null);
+  const [isFollowingRoute, setIsFollowingRoute] = useState(true);
+  const [showPolyline, setShowPolyline] = useState(true);
+  const lastCenterRef = useRef<{ lat: number; lng: number } | null>(null);
+  const hasInitialCenteredRef = useRef(false);
+  const hasAnimatedOnStaleRef = useRef(false);
+
+  const moveCameraTo = (lat: number, lng: number) => {
+    mapRef.current?.animateCamera({
+      center: { latitude: lat, longitude: lng },
+      zoom: 18,
+    });
+    lastCenterRef.current = { lat, lng };
+  };
+
+  useEffect(() => {
+    if (!position) return;
+    if (!isFollowingRoute) return;
+    if (!active) return;
+    if (stale) return;
+
+    if (!hasInitialCenteredRef.current) {
+      hasInitialCenteredRef.current = true;
+      moveCameraTo(position.lat, position.lng);
+      return;
+    }
+
+    const last = lastCenterRef.current;
+    if (!last) {
+      moveCameraTo(position.lat, position.lng);
+      return;
+    }
+
+    if (haversineMeters(last, position) > 5) {
+      moveCameraTo(position.lat, position.lng);
+    }
+  }, [position, isFollowingRoute, active, stale]);
+
+  useEffect(() => {
+    if (isFollowingRoute && position) {
+      moveCameraTo(position.lat, position.lng);
+    }
+  }, [isFollowingRoute]);
+
+  useEffect(() => {
+    if (stale && !hasAnimatedOnStaleRef.current) {
+      hasAnimatedOnStaleRef.current = true;
+      mapRef.current?.animateCamera(
+        {
+          center: { latitude: 9.302024, longitude: -75.405383 },
+          zoom: 14,
+          heading: 0,
+          pitch: 0,
+        },
+        { duration: 1500 },
+      );
+    } else if (!stale) {
+      hasAnimatedOnStaleRef.current = false;
+    }
+  }, [stale]);
+
+  const recenterOnTruck = () => {
+    setIsFollowingRoute(true);
+    if (position) {
+      moveCameraTo(position.lat, position.lng);
+    }
+  };
 
   const initialRegion = useMemo(() => {
     const firstWaypoint = waypoints[0];
@@ -60,8 +147,8 @@ const MapsScreen = () => {
     }
 
     return {
-      latitude: 9.302024,
-      longitude: -75.405383,
+      latitude: 9.304785,
+      longitude: -75.393074,
       latitudeDelta: 0.0922,
       longitudeDelta: 0.0421,
     };
@@ -85,16 +172,18 @@ const MapsScreen = () => {
     return (
       <DrawerLayout withSafeArea={false}>
         <MapView
+          ref={mapRef}
           provider={PROVIDER_GOOGLE}
           style={styles.map}
           initialRegion={initialRegion}
           customMapStyle={isDark ? darkMapStyle : []}
+          onTouchStart={() => setIsFollowingRoute(false)}
         >
-          {polylineCoordinates.length > 1 ? (
+          {showPolyline && polylineCoordinates.length > 1 ? (
             <Polyline
               coordinates={polylineCoordinates}
               strokeColor="#3B82F6"
-              strokeWidth={4}
+              strokeWidth={6}
             />
           ) : null}
           {position ? (
@@ -103,11 +192,28 @@ const MapsScreen = () => {
                 latitude: position.lat,
                 longitude: position.lng,
               }}
-              title="Ruta en tiempo real"
+              title="Camión de basuras"
+              image={truckIcon}
             />
           ) : null}
         </MapView>
-        {loading || error || !active ? (
+
+        <FAB
+          iconName="locate-outline"
+          onPress={recenterOnTruck}
+          style={styles.fabLocate}
+        />
+        <FAB
+          iconName={isFollowingRoute ? "walk-outline" : "accessibility-outline"}
+          onPress={() => setIsFollowingRoute(!isFollowingRoute)}
+          style={styles.fabFollow}
+        />
+        <FAB
+          iconName={showPolyline ? "eye-outline" : "eye-off-outline"}
+          onPress={() => setShowPolyline(!showPolyline)}
+          style={styles.fabPolyline}
+        />
+        {loading || error || !active || stale ? (
           <View
             style={[
               styles.statusContainer,
@@ -124,7 +230,12 @@ const MapsScreen = () => {
             {error ? (
               <ThemedText className="text-sm text-red-500">{error}</ThemedText>
             ) : null}
-            {!active && !loading && !error ? (
+            {stale && !loading && !error ? (
+              <ThemedText className="text-sm text-amber-500">
+                Sin señal del camión
+              </ThemedText>
+            ) : null}
+            {!active && !loading && !error && !stale ? (
               <ThemedText className="text-sm">
                 La ruta no ha empezado
               </ThemedText>
@@ -158,5 +269,17 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: "center",
     gap: 4,
+  },
+  fabLocate: {
+    bottom: 96,
+    right: 20,
+  },
+  fabFollow: {
+    bottom: 160,
+    right: 20,
+  },
+  fabPolyline: {
+    bottom: 224,
+    right: 20,
   },
 });
