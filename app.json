@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "EcoRutas",
-    "slug": "EcoRutas",
+    "slug": "ecorutas-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -9,12 +9,14 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
+      "googleServicesFile": "./GoogleService-Info.plist",
       "supportsTablet": true,
       "config": {
         "googleMapsApiKey": "AIzaSyDiadT5sCPaO8o-8s91u6MOtkCd-W39aFk"
       }
     },
     "android": {
+      "googleServicesFile": "./google-services.json",
       "config": {
         "googleMaps": {
           "apiKey": "AIzaSyCmKOYH4TwaN30Siyr479AHrF_ayoq5MW0"
@@ -49,11 +51,19 @@
           }
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "./plugins/withNotifeeMavenRepo"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "60f07053-8b6a-43c1-af0d-d91b7e1588c1"
+      }
+    },
+    "owner": "eliasib25"
   }
 }

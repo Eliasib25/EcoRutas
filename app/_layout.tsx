@@ -10,7 +10,10 @@ import "react-native-reanimated";
 import "../global.css";
 
 import { queryClient } from "@/core/query/query-client";
+import { setupNotificationHandlers } from "@/core/notifications/actions/setup-notification-handlers";
+import { registerFCMToken } from "@/core/notifications/actions/register-push-token";
 import { useAuthStore } from "@/presentation/store/use-auth";
+import { usePermissionsStore } from "@/presentation/store/use-permissions";
 import { useColorScheme } from "@/presentation/ui/theme/hooks/use-color-scheme";
 import { useThemeColor } from "@/presentation/ui/theme/hooks/use-theme-color";
 import { useEffect } from "react";
@@ -26,10 +29,31 @@ export default function RootLayout() {
   const router = useRouter();
   const segments = useSegments();
   const { status, checkAuth } = useAuthStore();
+  const { requestNotificationPermission } = usePermissionsStore();
 
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
+
+  // Configurar handlers de notificaciones al montar
+  useEffect(() => {
+    const initializeNotifications = async (): Promise<void> => {
+      await setupNotificationHandlers();
+    };
+    initializeNotifications();
+  }, []);
+
+  // Solicitar permisos de notificaciones cuando el usuario esté autenticado
+  useEffect(() => {
+    if (status === "authenticated") {
+      const requestPermissions = async (): Promise<void> => {
+        await requestNotificationPermission();
+        // Registrar FCM token después de obtener permiso
+        await registerFCMToken();
+      };
+      requestPermissions();
+    }
+  }, [status, requestNotificationPermission]);
 
   useEffect(() => {
     if (status === "checking") return;
