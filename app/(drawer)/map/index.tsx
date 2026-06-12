@@ -1,5 +1,8 @@
+import { AUTH_USER_KEY } from "@/core/auth/constants/auth-storage";
+import { User } from "@/core/auth/interface/user";
 import { darkMapStyle } from "@/core/map/constants/map-styles";
 import { useRouteRealtime } from "@/core/map/hooks/use-route-realtime";
+import { SecureStorageAdapter } from "@/helpers/adapters/secure-storage.adapter";
 import { PermissionStatus } from "@/infrastructure/interfaces/location";
 import { usePermissionsStore } from "@/presentation/store/use-permissions";
 import DrawerLayout from "@/presentation/ui/layouts/DrawerLayout";
@@ -8,11 +11,8 @@ import Permission from "@/presentation/ui/permissions/components/Permission";
 import ThemedText from "@/presentation/ui/theme/components/themed-text";
 import { useColorScheme } from "@/presentation/ui/theme/hooks/use-color-scheme";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AppState, StyleSheet, View } from "react-native";
+import { AppState, Image, StyleSheet, View } from "react-native";
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from "react-native-maps";
-import { SecureStorageAdapter } from "@/helpers/adapters/secure-storage.adapter";
-import { AUTH_USER_KEY } from "@/core/auth/constants/auth-storage";
-import { User } from "@/core/auth/interface/user";
 
 const truckIcon = require("@/assets/images/map/garbage-truck.png");
 const homeIcon = require("@/assets/images/map/home.png");
@@ -212,8 +212,9 @@ const MapsScreen = () => {
                 longitude: position.lng,
               }}
               title="Camión de basuras"
-              image={truckIcon}
-            />
+            >
+              <Image source={truckIcon} style={{ width: 40, height: 40 }} />
+            </Marker>
           ) : null}
           {homeLocation ? (
             <Marker
@@ -222,8 +223,10 @@ const MapsScreen = () => {
                 longitude: homeLocation.lng,
               }}
               title="Mi ubicación"
-              image={homeIcon}
-            />
+              tracksViewChanges={false}
+            >
+              <Image source={homeIcon} style={{ width: 40, height: 40 }} />
+            </Marker>
           ) : null}
         </MapView>
 
