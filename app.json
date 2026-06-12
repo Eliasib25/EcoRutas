@@ -9,14 +9,14 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "googleServicesFile": "./GoogleService-Info.plist",
+      // "googleServicesFile": "./GoogleService-Info.plist",
       "supportsTablet": true,
       "config": {
         "googleMapsApiKey": "AIzaSyDiadT5sCPaO8o-8s91u6MOtkCd-W39aFk"
       }
     },
     "android": {
-      "googleServicesFile": "./google-services.json",
+      // "googleServicesFile": "./google-services.json",
       "config": {
         "googleMaps": {
           "apiKey": "AIzaSyCmKOYH4TwaN30Siyr479AHrF_ayoq5MW0"

@@ -3,7 +3,7 @@ import { useColorScheme } from "@/presentation/ui/theme/hooks/use-color-scheme";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
+import MapView, { Callout, Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import { useThemeColor } from "../theme/hooks/use-theme-color";
 
 interface LocationPickerProps {
@@ -18,8 +18,6 @@ const DEFAULT_LOCATION = {
   lng: -75.393074,
 };
 
-const primaryColor = useThemeColor({}, "primary");
-
 const LocationPicker = ({
   visible,
   onConfirm,
@@ -28,6 +26,7 @@ const LocationPicker = ({
 }: LocationPickerProps) => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
+  const primaryColor = useThemeColor({}, "primary");
 
   const [marker, setMarker] = useState<{
     lat: number;
@@ -81,7 +80,33 @@ const LocationPicker = ({
                   lng: e.nativeEvent.coordinate.longitude,
                 });
               }}
-            />
+            >
+              <Callout tooltip>
+                <View
+                  style={[
+                    styles.calloutContainer,
+                    isDark && styles.calloutContainerDark,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.calloutText,
+                      isDark && styles.calloutTextDark,
+                    ]}
+                  >
+                    {`Lat: ${marker.lat.toFixed(6)}`}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.calloutText,
+                      isDark && styles.calloutTextDark,
+                    ]}
+                  >
+                    {`Lng: ${marker.lng.toFixed(6)}`}
+                  </Text>
+                </View>
+              </Callout>
+            </Marker>
           )}
         </MapView>
 
@@ -103,7 +128,7 @@ const LocationPicker = ({
             disabled={!marker}
             style={[
               styles.confirmButton,
-              !marker && styles.confirmButtonDisabled,
+              { backgroundColor: !marker ? "#aaa" : primaryColor },
             ]}
           >
             <Ionicons name="checkmark-circle" size={22} color="#fff" />
@@ -174,16 +199,31 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: primaryColor,
     paddingVertical: 16,
     borderRadius: 12,
-  },
-  confirmButtonDisabled: {
-    backgroundColor: "#aaa",
   },
   confirmButtonText: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",
+  },
+  calloutContainer: {
+    backgroundColor: "rgba(255, 255, 255, 0.95)",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    alignSelf: "center",
+  },
+  calloutContainerDark: {
+    backgroundColor: "rgba(30, 30, 30, 0.95)",
+  },
+  calloutText: {
+    fontSize: 13,
+    color: "#333",
+    fontWeight: "500",
+    textAlign: "center",
+  },
+  calloutTextDark: {
+    color: "#fff",
   },
 });
