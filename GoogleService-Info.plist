@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>API_KEY</key>
+	<string>AIzaSyDXGXoEVLUSW6tjEwAyaqU3r_dqKmiU0H4</string>
+	<key>GCM_SENDER_ID</key>
+	<string>144989854292</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.eliasib25.EcoRutas</string>
+	<key>PROJECT_ID</key>
+	<string>routes-9acfa</string>
+	<key>STORAGE_BUCKET</key>
+	<string>routes-9acfa.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:144989854292:ios:7d9c777652f32a455b6bc1</string>
+	<key>DATABASE_URL</key>
+	<string>https://routes-9acfa-default-rtdb.firebaseio.com</string>
+</dict>
+</plist>

@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "144989854292",
+    "firebase_url": "https://routes-9acfa-default-rtdb.firebaseio.com",
+    "project_id": "routes-9acfa",
+    "storage_bucket": "routes-9acfa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:144989854292:android:6017daac71b70bd75b6bc1",
+        "android_client_info": {
+          "package_name": "com.eliasib25.EcoRutas"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBfCADWYC7vW1rIy8OdqnQBrtOEY6fL8Cg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
