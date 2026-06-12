@@ -29,7 +29,10 @@ export default function RootLayout() {
   const router = useRouter();
   const segments = useSegments();
   const { status, checkAuth } = useAuthStore();
-  const { requestNotificationPermission } = usePermissionsStore();
+  const {
+    requestNotificationPermission,
+    requestLocationPermission,
+  } = usePermissionsStore();
 
   useEffect(() => {
     checkAuth();
@@ -43,17 +46,21 @@ export default function RootLayout() {
     initializeNotifications();
   }, []);
 
-  // Solicitar permisos de notificaciones cuando el usuario esté autenticado
+  // Solicitar permisos de notificación y ubicación al abrir la app
+  useEffect(() => {
+    const requestPermissions = async (): Promise<void> => {
+      await requestNotificationPermission();
+      await requestLocationPermission();
+    };
+    requestPermissions();
+  }, [requestNotificationPermission, requestLocationPermission]);
+
+  // Registrar FCM token cuando el usuario esté autenticado
   useEffect(() => {
     if (status === "authenticated") {
-      const requestPermissions = async (): Promise<void> => {
-        await requestNotificationPermission();
-        // Registrar FCM token después de obtener permiso
-        await registerFCMToken();
-      };
-      requestPermissions();
+      registerFCMToken();
     }
-  }, [status, requestNotificationPermission]);
+  }, [status]);
 
   useEffect(() => {
     if (status === "checking") return;

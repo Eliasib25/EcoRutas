@@ -26,6 +26,8 @@ export interface RegisterPayload {
   neighborhood: string;
   userName: string;
   password: string;
+  lat?: number;
+  lng?: number;
 }
 
 const getErrorMessage = (error: unknown, fallback: string) => {

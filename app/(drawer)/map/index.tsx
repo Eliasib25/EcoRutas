@@ -10,8 +10,12 @@ import { useColorScheme } from "@/presentation/ui/theme/hooks/use-color-scheme";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from "react-native-maps";
+import { SecureStorageAdapter } from "@/helpers/adapters/secure-storage.adapter";
+import { AUTH_USER_KEY } from "@/core/auth/constants/auth-storage";
+import { User } from "@/core/auth/interface/user";
 
-const truckIcon = require("@/assets/images/garbage-truck.png");
+const truckIcon = require("@/assets/images/map/garbage-truck.png");
+const homeIcon = require("@/assets/images/map/home.png");
 
 const haversineMeters = (
   a: { lat: number; lng: number },
@@ -61,9 +65,25 @@ const MapsScreen = () => {
   const mapRef = useRef<MapView>(null);
   const [isFollowingRoute, setIsFollowingRoute] = useState(true);
   const [showPolyline, setShowPolyline] = useState(true);
+  const [homeLocation, setHomeLocation] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
   const lastCenterRef = useRef<{ lat: number; lng: number } | null>(null);
   const hasInitialCenteredRef = useRef(false);
   const hasAnimatedOnStaleRef = useRef(false);
+
+  useEffect(() => {
+    const loadHomeLocation = async () => {
+      const user = await SecureStorageAdapter.getObject<User>(AUTH_USER_KEY);
+      const lat = Number(user?.last_latitude);
+      const lng = Number(user?.last_longitude);
+      if (lat && lng) {
+        setHomeLocation({ lat, lng });
+      }
+    };
+    loadHomeLocation();
+  }, []);
 
   const moveCameraTo = (lat: number, lng: number) => {
     mapRef.current?.animateCamera({
@@ -119,10 +139,9 @@ const MapsScreen = () => {
     }
   }, [stale]);
 
-  const recenterOnTruck = () => {
-    setIsFollowingRoute(true);
-    if (position) {
-      moveCameraTo(position.lat, position.lng);
+  const focusOnHome = () => {
+    if (homeLocation) {
+      moveCameraTo(homeLocation.lat, homeLocation.lng);
     }
   };
 
@@ -196,11 +215,21 @@ const MapsScreen = () => {
               image={truckIcon}
             />
           ) : null}
+          {homeLocation ? (
+            <Marker
+              coordinate={{
+                latitude: homeLocation.lat,
+                longitude: homeLocation.lng,
+              }}
+              title="Mi ubicación"
+              image={homeIcon}
+            />
+          ) : null}
         </MapView>
 
         <FAB
           iconName="locate-outline"
-          onPress={recenterOnTruck}
+          onPress={focusOnHome}
           style={styles.fabLocate}
         />
         <FAB

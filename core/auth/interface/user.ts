@@ -10,4 +10,6 @@ export interface User {
   neighborhood: string;
   userName: string;
   routesIdentification?: number;
+  last_latitude?: number;
+  last_longitude?: number;
 }

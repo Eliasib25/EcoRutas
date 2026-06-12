@@ -23,6 +23,7 @@ import * as Yup from "yup";
 
 import { authRegister } from "@/core/auth/actions/auth-actions";
 import { getZones } from "@/core/zones/actions/get-zones";
+import LocationPicker from "@/presentation/ui/map/LocationPicker";
 
 // Opciones para dropdowns
 const IDENTIFICATION_TYPES = [
@@ -92,7 +93,13 @@ interface RegisterFormValues {
 const Register = () => {
   const router = useRouter();
   const backgroundColor = useThemeColor({}, "background");
+  const primaryColor = useThemeColor({}, "primary");
   const [isLoading, setIsLoading] = useState(false);
+  const [locationPickerVisible, setLocationPickerVisible] = useState(false);
+  const [pickedLocation, setPickedLocation] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
   const zonesQuery = useQuery({
     queryKey: ["zones"],
     queryFn: async () => {
@@ -164,6 +171,15 @@ const Register = () => {
         return;
       }
 
+      // Validar que se haya seleccionado la ubicación en el mapa
+      if (!pickedLocation) {
+        Alert.alert(
+          "Ubicación requerida",
+          "Debe seleccionar la ubicación de su casa en el mapa para completar el registro.",
+        );
+        return;
+      }
+
       setIsLoading(true);
       try {
         if (zonesQuery.isError) {
@@ -180,6 +196,8 @@ const Register = () => {
           neighborhood: values.barrio,
           userName: values.usuario,
           password: values.password,
+          lat: pickedLocation.lat,
+          lng: pickedLocation.lng,
         });
 
         if (!result.ok) {
@@ -376,6 +394,28 @@ const Register = () => {
               )}
             </View>
 
+            {/* Ubicación en el mapa */}
+            <View className="flex-row items-center gap-2 p-3">
+              <Ionicons
+                name={pickedLocation ? "checkmark-circle" : "location"}
+                size={28}
+                color={pickedLocation ? "#4CD964" : primaryColor}
+                style={{ marginRight: 10 }}
+              />
+
+              <Pressable
+                onPress={() => setLocationPickerVisible(true)}
+                disabled={isLoading}
+                className="flex-1 px-4 py-4 bg-white rounded-full shadow-2xl dark:shadow-none dark:bg-gray-800"
+              >
+                <ThemedText className={pickedLocation ? "text-green-500" : ""}>
+                  {pickedLocation
+                    ? "Ubicación seleccionada"
+                    : "Selecciona la ubicación de tu casa"}
+                </ThemedText>
+              </Pressable>
+            </View>
+
             {/* Barrio */}
             <View className="w-full">
               {zonesQuery.isLoading ? (
@@ -466,6 +506,16 @@ const Register = () => {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <LocationPicker
+        visible={locationPickerVisible}
+        onCancel={() => setLocationPickerVisible(false)}
+        onConfirm={(lat, lng) => {
+          setPickedLocation({ lat, lng });
+          setLocationPickerVisible(false);
+        }}
+        initialLocation={pickedLocation ?? undefined}
+      />
     </SafeAreaView>
   );
 };
