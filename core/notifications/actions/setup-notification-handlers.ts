@@ -136,7 +136,8 @@ export const setupNotificationHandlers = async (): Promise<void> => {
             console.error("Error procesando notificación inicial:", error);
           }
         }
-      });
+      })
+      .catch(() => {});
 
     // console.log("✓ Handlers de notificaciones configurados exitosamente");
   } catch (error) {

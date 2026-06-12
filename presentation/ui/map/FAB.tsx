@@ -15,11 +15,11 @@ interface Props {
   style?: StyleProp<ViewStyle>;
 }
 
-const primaryColor = useThemeColor({}, "primary");
-
 const FAB = ({ onPress, style, iconName }: Props) => {
+  const primaryColor = useThemeColor({}, "primary");
+
   return (
-    <View style={[styles.btn, style]}>
+    <View style={[styles.btn, { backgroundColor: primaryColor }, style]}>
       <TouchableOpacity onPress={onPress}>
         <Ionicons name={iconName} color="white" size={35} />
       </TouchableOpacity>
@@ -36,7 +36,6 @@ const styles = StyleSheet.create({
     height: 50,
     width: 50,
     borderRadius: 30,
-    backgroundColor: primaryColor,
     justifyContent: "center",
     alignItems: "center",
     shadowOpacity: 0.3,

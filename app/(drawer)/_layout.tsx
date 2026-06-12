@@ -3,7 +3,7 @@ import { useThemeColor } from "@/presentation/ui/theme/hooks/use-theme-color";
 import { Drawer } from "expo-router/drawer";
 import React from "react";
 
-const _layout = () => {
+const Layout = () => {
   const backgroundColor = useThemeColor({}, "background");
   const primaryColor = useThemeColor({}, "primary");
   const secondaryColor = useThemeColor({}, "secondary");
@@ -86,4 +86,4 @@ const _layout = () => {
   );
 };
 
-export default _layout;
+export default Layout;
