@@ -223,7 +223,6 @@ const MapsScreen = () => {
                 longitude: homeLocation.lng,
               }}
               title="Mi ubicación"
-              tracksViewChanges={false}
             >
               <Image source={homeIcon} style={{ width: 40, height: 40 }} />
             </Marker>
