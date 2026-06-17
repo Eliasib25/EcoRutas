@@ -20,10 +20,12 @@ import * as Yup from "yup";
 import { createReport } from "@/core/report/actions/create-report";
 import { getReportTypes } from "@/core/report/actions/get-report-types";
 import { getColombiaDateTime } from "@/core/report/utils/get-colombia-date";
+import { useThemeColor } from "@/presentation/ui/theme/hooks/use-theme-color";
 
 const ReportScreen = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFormDisabled, setIsFormDisabled] = useState(false);
+  const primaryColor = useThemeColor({}, "primary");
 
   const createReportMutation = useMutation({
     mutationFn: createReport,
@@ -157,7 +159,7 @@ const ReportScreen = () => {
               <View className="flex-row items-center gap-1 ml-2">
                 <ThemedText>Tipo de problema:</ThemedText>
                 {reportTypesQuery.isLoading ? (
-                  <ActivityIndicator size="small" color="#4CD964" />
+                  <ActivityIndicator size="small" color={primaryColor} />
                 ) : null}
                 <ThemedDropdown
                   options={typeOptions}

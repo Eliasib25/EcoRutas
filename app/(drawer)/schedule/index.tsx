@@ -81,7 +81,7 @@ const ScheduleScreen = () => {
           selected: true,
           marked: true,
           selectedColor: secondaryColor,
-          selectedTextColor: "#000",
+          selectedTextColor: "#fff",
         };
         return acc;
       },
@@ -131,9 +131,11 @@ const ScheduleScreen = () => {
             Hoy
           </ThemedText>
           {routeQuery.isLoading ? (
-            <View className="flex-row items-center gap-2">
-              <ActivityIndicator size="small" color="#4CD964" />
-              <ThemedText className="text-sm">Cargando ruta...</ThemedText>
+            <View className="flex-row items-center gap-2 justify-content">
+              <ActivityIndicator size="small" color={primaryColor} />
+              <ThemedText className="text-sm text-center">
+                Cargando ruta...
+              </ThemedText>
             </View>
           ) : null}
           {routeQuery.isError ? (

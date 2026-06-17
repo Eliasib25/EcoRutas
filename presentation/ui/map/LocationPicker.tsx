@@ -27,6 +27,7 @@ const LocationPicker = ({
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
   const primaryColor = useThemeColor({}, "primary");
+  const backgroundColor = useThemeColor({}, "background");
 
   const [marker, setMarker] = useState<{
     lat: number;
@@ -122,7 +123,7 @@ const LocationPicker = ({
         </View>
 
         {/* Confirm button */}
-        <View style={styles.footer}>
+        <View style={[styles.footer, isDark && styles.footerDark]}>
           <Pressable
             onPress={handleConfirm}
             disabled={!marker}
@@ -193,6 +194,9 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
     paddingTop: 12,
     backgroundColor: "rgba(255, 255, 255, 0.95)",
+  },
+  footerDark: {
+    backgroundColor: "rgba(30, 30, 30, 0.95)",
   },
   confirmButton: {
     flexDirection: "row",

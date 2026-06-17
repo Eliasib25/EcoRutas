@@ -1,8 +1,8 @@
 export const colors = {
   light: {
-    primary: "#4CD964",
-    secondary: "#70E67C",
-    tertiary: "#C3F2CB", // El color terciario se usará para resaltar elementos como el fondo del calendario.
+    primary: "#023E73",
+    secondary: "#1a5b99",
+    tertiary: "#C4E7F5", // El color terciario se usará para resaltar elementos como el fondo del calendario.
     background: "#FFFFFF",
     title: "#050505",
     subtitle: "#141414",
@@ -10,9 +10,9 @@ export const colors = {
     field: "#fff",
   },
   dark: {
-    primary: "#4CD964",
-    secondary: "#70E67C",
-    tertiary: "#C3F2CB",
+    primary: "#023E73",
+    secondary: "#1a5b99",
+    tertiary: "#C4E7F5",
     background: "#191919",
     title: "#FFFFFF",
     subtitle: "#CCCCCC",

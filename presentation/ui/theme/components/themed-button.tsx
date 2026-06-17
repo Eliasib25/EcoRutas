@@ -26,7 +26,7 @@ const ThemedButton = ({
       {...rest}
     >
       <Text
-        className={`text-2xl ${fontBold ? "font-bold" : ""} text-black ${textSize}`}
+        className={`text-2xl ${fontBold ? "font-bold" : ""} text-white ${textSize}`}
       >
         {" "}
         {children}

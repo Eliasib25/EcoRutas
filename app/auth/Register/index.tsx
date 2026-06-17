@@ -249,7 +249,7 @@ const Register = () => {
               onPress={handleBackPress}
               className="items-center justify-center w-10 h-10"
             >
-              <Ionicons name="arrow-back" size={28} color="#4CD964" />
+              <Ionicons name="arrow-back" size={28} color={primaryColor} />
             </Pressable>
             <ThemedText type="h1" className="flex-1 font-bold text-center">
               REGISTRARSE
@@ -377,45 +377,6 @@ const Register = () => {
               )}
             </View>
 
-            {/* Dirección */}
-            <View className="w-full">
-              <ThemedTextInput
-                placeholder="Dirección de residencia"
-                icon="home"
-                value={formik.values.direccion}
-                onChangeText={formik.handleChange("direccion")}
-                onBlur={formik.handleBlur("direccion")}
-                editable={!isLoading}
-              />
-              {getFieldError("direccion") && (
-                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
-                  {getFieldError("direccion")}
-                </ThemedText>
-              )}
-            </View>
-
-            {/* Ubicación en el mapa */}
-            <View className="flex-row items-center gap-2 p-3">
-              <Ionicons
-                name={pickedLocation ? "checkmark-circle" : "location"}
-                size={28}
-                color={pickedLocation ? "#4CD964" : primaryColor}
-                style={{ marginRight: 10 }}
-              />
-
-              <Pressable
-                onPress={() => setLocationPickerVisible(true)}
-                disabled={isLoading}
-                className="flex-1 px-4 py-4 bg-white rounded-full shadow-2xl dark:shadow-none dark:bg-gray-800"
-              >
-                <ThemedText className={pickedLocation ? "text-green-500" : ""}>
-                  {pickedLocation
-                    ? "Ubicación seleccionada"
-                    : "Selecciona la ubicación de tu casa"}
-                </ThemedText>
-              </Pressable>
-            </View>
-
             {/* Barrio */}
             <View className="w-full">
               {zonesQuery.isLoading ? (
@@ -438,6 +399,45 @@ const Register = () => {
                   {getFieldError("barrio")}
                 </ThemedText>
               )}
+            </View>
+
+            {/* Dirección */}
+            <View className="w-full">
+              <ThemedTextInput
+                placeholder="Dirección de residencia"
+                icon="home"
+                value={formik.values.direccion}
+                onChangeText={formik.handleChange("direccion")}
+                onBlur={formik.handleBlur("direccion")}
+                editable={!isLoading}
+              />
+              {getFieldError("direccion") && (
+                <ThemedText className="mt-1 ml-4 text-sm text-red-500">
+                  {getFieldError("direccion")}
+                </ThemedText>
+              )}
+            </View>
+
+            {/* Ubicación en el mapa */}
+            <View className="flex-row items-center gap-2 p-3">
+              <Ionicons
+                name={pickedLocation ? "checkmark-circle" : "location"}
+                size={28}
+                color={pickedLocation ? primaryColor : primaryColor}
+                style={{ marginRight: 10 }}
+              />
+
+              <Pressable
+                onPress={() => setLocationPickerVisible(true)}
+                disabled={isLoading}
+                className="flex-1 px-4 py-4 bg-white rounded-full shadow-2xl dark:shadow-none dark:bg-gray-800"
+              >
+                <ThemedText className={pickedLocation ? "text-green-500" : ""}>
+                  {pickedLocation
+                    ? "Ubicación seleccionada"
+                    : "Selecciona la ubicación de tu casa"}
+                </ThemedText>
+              </Pressable>
             </View>
 
             {/* Usuario */}

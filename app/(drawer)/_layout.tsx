@@ -22,8 +22,8 @@ const Layout = () => {
         headerTitleAlign: "center",
         headerShown: false,
         // Estilos de los items del drawer
-        drawerActiveTintColor: "black",
-        drawerInactiveTintColor: "black",
+        drawerActiveTintColor: "white",
+        drawerInactiveTintColor: "white",
         drawerActiveBackgroundColor: secondaryColor,
         drawerInactiveBackgroundColor: primaryColor,
         drawerItemStyle: {
