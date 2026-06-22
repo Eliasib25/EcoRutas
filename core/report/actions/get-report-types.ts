@@ -2,17 +2,23 @@ import axios from "axios";
 
 import { ecorutasApi } from "@/core/api/ecorutasApi";
 
-interface ReportTypesResponse {
+interface Problem {
+  identification: number;
+  name: string;
+  state: string;
+}
+
+interface ProblemsResponse {
   success: boolean;
   message: string;
   data?: {
-    types: string[];
+    problems: Problem[];
   };
 }
 
 export interface ReportTypesResult {
   ok: boolean;
-  types: string[];
+  types: { identification: number; name: string }[];
   message?: string;
 }
 
@@ -28,8 +34,7 @@ const getErrorMessage = (error: unknown, fallback: string) => {
 
 export const getReportTypes = async (): Promise<ReportTypesResult> => {
   try {
-    const { data } =
-      await ecorutasApi.get<ReportTypesResponse>("/reports/types");
+    const { data } = await ecorutasApi.get<ProblemsResponse>("/problems");
 
     if (!data.success || !data.data) {
       return {
@@ -39,9 +44,16 @@ export const getReportTypes = async (): Promise<ReportTypesResult> => {
       };
     }
 
+    const activeProblems = data.data.problems.filter(
+      (problem) => problem.state === "activo",
+    );
+
     return {
       ok: true,
-      types: data.data.types,
+      types: activeProblems.map((problem) => ({
+        identification: problem.identification,
+        name: problem.name,
+      })),
     };
   } catch (error) {
     return {

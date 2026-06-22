@@ -58,8 +58,8 @@ const ReportScreen = () => {
   const typeOptions = useMemo(
     () =>
       (reportTypesQuery.data ?? []).map((type) => ({
-        label: type,
-        value: type,
+        label: type.name,
+        value: String(type.identification),
       })),
     [reportTypesQuery.data],
   );
