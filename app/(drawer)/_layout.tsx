@@ -57,8 +57,8 @@ const Layout = () => {
       <Drawer.Screen
         name="recyclinginformation/index"
         options={{
-          drawerLabel: "Información sobre reciclaje",
-          title: "Información sobre reciclaje",
+          drawerLabel: "Información y avisos",
+          title: "Información y avisos",
         }}
       />
       <Drawer.Screen
