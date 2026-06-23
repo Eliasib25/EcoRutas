@@ -123,10 +123,12 @@ const Register = () => {
 
   const zoneOptions = useMemo(
     () =>
-      (zonesQuery.data ?? []).map((zone) => ({
-        label: zone.name,
-        value: zone.name,
-      })),
+      (zonesQuery.data ?? [])
+        .filter((zone) => zone.routeidentification != null)
+        .map((zone) => ({
+          label: zone.name,
+          value: zone.name,
+        })),
     [zonesQuery.data],
   );
 
