@@ -1,49 +1,41 @@
 import messaging from "@react-native-firebase/messaging";
 import { PermissionStatus } from "@/infrastructure/interfaces/notifications";
-import { Alert, Linking, Platform } from "react-native";
+import { Alert, Linking, PermissionsAndroid, Platform } from "react-native";
 
-/**
- * Solicita permisos de notificaciones usando Firebase Cloud Messaging
- * En iOS: Solicita explícitamente
- * En Android: Los permisos se solicitan durante setupNotificationHandlers
- */
 export const requestNotificationPermission =
   async (): Promise<PermissionStatus> => {
     try {
-      // En iOS, solicitar permisos explícitamente
+      // iOS: usar messaging().requestPermission()
       if (Platform.OS === "ios") {
-        const authorizationStatus = await messaging().requestPermission();
-
+        const status = await messaging().requestPermission();
         if (
-          authorizationStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-          authorizationStatus === messaging.AuthorizationStatus.PROVISIONAL
+          status === messaging.AuthorizationStatus.AUTHORIZED ||
+          status === messaging.AuthorizationStatus.PROVISIONAL
         ) {
           return PermissionStatus.GRANTED;
-        } else if (
-          authorizationStatus === messaging.AuthorizationStatus.DENIED
-        ) {
+        }
+        manualPermissionRequest();
+        return PermissionStatus.DENIED;
+      }
+
+      // Android 13+: usar PermissionsAndroid para POST_NOTIFICATIONS
+      if (Platform.OS === "android" && Platform.Version >= 33) {
+        const result = await PermissionsAndroid.request(
+          "android.permission.POST_NOTIFICATIONS",
+        );
+
+        if (result === PermissionsAndroid.RESULTS.GRANTED) {
+          return PermissionStatus.GRANTED;
+        }
+        if (result === PermissionsAndroid.RESULTS.DENIED) {
           manualPermissionRequest();
           return PermissionStatus.DENIED;
         }
+        // NEVER_ASK_AGAIN
+        return PermissionStatus.BLOCKED;
       }
 
-      // En Android 13+, solicitar permisos
-      if (Platform.OS === "android") {
-        const authorizationStatus = await messaging().requestPermission();
-
-        if (
-          authorizationStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-          authorizationStatus === messaging.AuthorizationStatus.PROVISIONAL
-        ) {
-          return PermissionStatus.GRANTED;
-        } else if (
-          authorizationStatus === messaging.AuthorizationStatus.DENIED
-        ) {
-          manualPermissionRequest();
-          return PermissionStatus.DENIED;
-        }
-      }
-
+      // Android < 13: notificaciones habilitadas por defecto
       return PermissionStatus.GRANTED;
     } catch (error) {
       console.error("Error solicitando permisos de notificaciones:", error);
@@ -51,33 +43,28 @@ export const requestNotificationPermission =
     }
   };
 
-/**
- * Verifica el estado actual de permisos de notificaciones
- */
-export const checkNotificationPermission = async (): Promise<PermissionStatus> => {
-  try {
-    const authorizationStatus = await messaging().hasPermission();
+export const checkNotificationPermission =
+  async (): Promise<PermissionStatus> => {
+    try {
+      const authorizationStatus = await messaging().hasPermission();
 
-    switch (authorizationStatus) {
-      case messaging.AuthorizationStatus.AUTHORIZED:
-      case messaging.AuthorizationStatus.PROVISIONAL:
-        return PermissionStatus.GRANTED;
-      case messaging.AuthorizationStatus.DENIED:
-        return PermissionStatus.DENIED;
-      case messaging.AuthorizationStatus.NOT_DETERMINED:
-        return PermissionStatus.UNDETERMINED;
-      default:
-        return PermissionStatus.UNDETERMINED;
+      switch (authorizationStatus) {
+        case messaging.AuthorizationStatus.AUTHORIZED:
+        case messaging.AuthorizationStatus.PROVISIONAL:
+          return PermissionStatus.GRANTED;
+        case messaging.AuthorizationStatus.DENIED:
+          return PermissionStatus.DENIED;
+        case messaging.AuthorizationStatus.NOT_DETERMINED:
+          return PermissionStatus.UNDETERMINED;
+        default:
+          return PermissionStatus.UNDETERMINED;
+      }
+    } catch (error) {
+      console.error("Error verificando permisos de notificaciones:", error);
+      return PermissionStatus.UNDETERMINED;
     }
-  } catch (error) {
-    console.error("Error verificando permisos de notificaciones:", error);
-    return PermissionStatus.UNDETERMINED;
-  }
-};
+  };
 
-/**
- * Muestra un diálogo manual para solicitar permisos en la configuración del dispositivo
- */
 const manualPermissionRequest = async (): Promise<void> => {
   Alert.alert(
     "Permiso de notificaciones necesario",
