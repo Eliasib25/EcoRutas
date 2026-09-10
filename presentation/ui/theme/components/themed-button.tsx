@@ -19,7 +19,7 @@ const ThemedButton = ({
 }: Props) => {
   return (
     <Pressable
-      className={`w-full bg-light-primary items-center rounded-full p-4 active:opacity-80 ${
+      className={`w-full bg-light-primary dark:bg-dark-primary items-center rounded-full p-4 active:opacity-80 ${
         disabled ? "opacity-80" : ""
       } ${className}`}
       disabled={disabled}
