@@ -1,9 +1,10 @@
 import { darkMapStyle } from "@/core/map/constants/map-styles";
 import { useColorScheme } from "@/presentation/ui/theme/hooks/use-color-scheme";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useRef, useState } from "react";
+import { Alert, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import MapView, { Callout, Marker, PROVIDER_GOOGLE } from "react-native-maps";
+import * as Location from "expo-location";
 import { useThemeColor } from "../theme/hooks/use-theme-color";
 
 interface LocationPickerProps {
@@ -34,6 +35,31 @@ const LocationPicker = ({
     lng: number;
   } | null>(initialLocation ?? null);
 
+  const mapRef = useRef<MapView>(null);
+
+  const handleCurrentLocation = useCallback(async () => {
+    const { status } = await Location.requestForegroundPermissionsAsync();
+    if (status !== "granted") {
+      Alert.alert(
+        "Permiso requerido",
+        "Necesitamos acceso a tu ubicación para usar esta función.",
+      );
+      return;
+    }
+    const location = await Location.getCurrentPositionAsync({});
+    const { latitude, longitude } = location.coords;
+    setMarker({ lat: latitude, lng: longitude });
+    mapRef.current?.animateToRegion(
+      {
+        latitude,
+        longitude,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
+      },
+      1000,
+    );
+  }, []);
+
   const handleMapPress = (e: {
     nativeEvent: { coordinate: { latitude: number; longitude: number } };
   }) => {
@@ -57,6 +83,7 @@ const LocationPicker = ({
     >
       <View style={styles.container}>
         <MapView
+          ref={mapRef}
           provider={PROVIDER_GOOGLE}
           style={styles.map}
           customMapStyle={isDark ? darkMapStyle : []}
@@ -139,6 +166,27 @@ const LocationPicker = ({
                 : "Toque el mapa para ubicar su casa"}
             </Text>
           </Pressable>
+          <Pressable
+            onPress={handleCurrentLocation}
+            style={[
+              styles.currentLocationButton,
+              isDark && styles.currentLocationButtonDark,
+            ]}
+          >
+            <Ionicons
+              name="locate"
+              size={20}
+              color={isDark ? "#fff" : primaryColor}
+            />
+            <Text
+              style={[
+                styles.currentLocationButtonText,
+                { color: isDark ? "#fff" : primaryColor },
+              ]}
+            >
+              Usar mi ubicación actual
+            </Text>
+          </Pressable>
         </View>
       </View>
     </Modal>
@@ -210,6 +258,23 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",
+  },
+  currentLocationButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 14,
+    borderRadius: 12,
+    marginTop: 10,
+    backgroundColor: "rgba(2, 62, 115, 0.08)",
+  },
+  currentLocationButtonDark: {
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
+  },
+  currentLocationButtonText: {
+    fontSize: 15,
+    fontWeight: "500",
   },
   calloutContainer: {
     backgroundColor: "rgba(255, 255, 255, 0.95)",
