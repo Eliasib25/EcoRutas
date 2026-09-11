@@ -16,9 +16,16 @@ const Route = ({ routeName, hour }: Props) => {
       <ThemedText type="h2" className="font-bold">
         {routeName}
       </ThemedText>
-      <ThemedText type="h2" className="font-bold">
-        {hour}
-      </ThemedText>
+      <View className="items-end">
+        <View className="items-center">
+          <ThemedText className="text-sm text-gray-500 dark:text-gray-400 mb-1 font-bold">
+            Hora de inicio
+          </ThemedText>
+          <ThemedText type="h2" className="font-bold">
+            {hour}
+          </ThemedText>
+        </View>
+      </View>
     </View>
   );
 };

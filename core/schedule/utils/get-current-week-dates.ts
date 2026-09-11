@@ -1,6 +1,6 @@
 const formatDateKey = (date: Date) => date.toISOString().split("T")[0];
 
-const WEEKDAY_MAP: Record<string, number> = {
+export const WEEKDAY_MAP: Record<string, number> = {
   L: 1,
   LUN: 1,
   LUNES: 1,
@@ -26,7 +26,7 @@ const WEEKDAY_MAP: Record<string, number> = {
   DOMINGO: 0,
 };
 
-const splitFrequency = (frequency: string) => {
+export const splitFrequency = (frequency: string) => {
   return frequency
     .split(/[\s,-]+/)
     .map((value) => value.trim().toUpperCase())

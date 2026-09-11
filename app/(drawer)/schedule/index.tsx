@@ -2,14 +2,15 @@ import DrawerLayout from "@/presentation/ui/layouts/DrawerLayout";
 import Route from "@/presentation/ui/schedule/Route";
 import ThemedText from "@/presentation/ui/theme/components/themed-text";
 import { useThemeColor } from "@/presentation/ui/theme/hooks/use-theme-color";
-import React from "react";
+import React, { useState } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
 import { Calendar, LocaleConfig } from "react-native-calendars";
 
 import { useUserRouteQuery } from "@/core/schedule/hooks/use-user-route";
 import {
   getCurrentWeekDatesForFrequency,
-  isFrequencyOnToday,
+  WEEKDAY_MAP,
+  splitFrequency,
 } from "@/core/schedule/utils/get-current-week-dates";
 
 LocaleConfig.locales["es"] = {
@@ -64,6 +65,24 @@ const toDisplayHour = (value: string) => {
   );
 };
 
+const formatDateKey = (date: Date) => date.toISOString().split("T")[0];
+
+const DAY_NAMES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+const getDayName = (dateStr: string): string => {
+  const date = new Date(dateStr + "T00:00:00");
+  return DAY_NAMES[date.getDay()];
+};
+
+const isFrequencyOnDate = (frequency: string, dateStr: string): boolean => {
+  const date = new Date(dateStr + "T00:00:00");
+  const parts = splitFrequency(frequency);
+  const weekdaySet = new Set(
+    parts.map((v) => WEEKDAY_MAP[v]).filter((v) => v !== undefined),
+  );
+  return weekdaySet.has(date.getDay());
+};
+
 const ScheduleScreen = () => {
   const primaryColor = useThemeColor({}, "primary");
   const secondaryColor = useThemeColor({}, "secondary");
@@ -71,6 +90,8 @@ const ScheduleScreen = () => {
 
   const routeQuery = useUserRouteQuery();
   const route = routeQuery.data;
+
+  const [selectedDate, setSelectedDate] = useState(formatDateKey(new Date()));
 
   const markedDates = React.useMemo(() => {
     if (!route?.frecuency) return {};
@@ -97,16 +118,34 @@ const ScheduleScreen = () => {
     );
   }, [route?.frecuency, secondaryColor]);
 
-  const isTodayARouteDay = React.useMemo(
-    () => (route ? isFrequencyOnToday(route.frecuency) : false),
-    [route?.frecuency],
+  const isRouteOnSelectedDay = React.useMemo(
+    () => (route ? isFrequencyOnDate(route.frecuency, selectedDate) : false),
+    [route?.frecuency, selectedDate],
   );
+
+  const selectedDayName = getDayName(selectedDate);
+
+  const today = new Date();
+  const dayOfWeek = today.getDay();
+  const diffToMonday = (dayOfWeek + 6) % 7;
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - diffToMonday);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+
+  const weekMinDate = formatDateKey(monday);
+  const weekMaxDate = formatDateKey(sunday);
+
+  const isToday = selectedDate === formatDateKey(today);
 
   return (
     <DrawerLayout withContainer={false} title="CALENDARIO DE RECOLECCIÓN">
       <ScrollView>
         <View className="gap-6 py-2 mx-8">
           <Calendar
+            onDayPress={(day) => setSelectedDate(day.dateString)}
+            minDate={weekMinDate}
+            maxDate={weekMaxDate}
             style={{
               width: "100%",
               padding: 10,
@@ -128,7 +167,7 @@ const ScheduleScreen = () => {
             markedDates={markedDates}
           />
           <ThemedText type="h1" className="text-center">
-            Hoy
+            {isToday ? "Hoy" : selectedDayName}
           </ThemedText>
           {routeQuery.isLoading ? (
             <View className="flex-row items-center gap-2 justify-content">
@@ -150,15 +189,17 @@ const ScheduleScreen = () => {
               !Ups¡ al parecer no tienes una ruta asignada...
             </ThemedText>
           ) : null}
-          {route && isTodayARouteDay ? (
+          {route && isRouteOnSelectedDay ? (
             <Route
               routeName={route.name}
               hour={toDisplayHour(route.startTime)}
             />
           ) : null}
-          {route && !isTodayARouteDay ? (
+          {route && !isRouteOnSelectedDay ? (
             <ThemedText className="text-lg text-center text-gray-500">
-              Hoy no pasa el camión recolector
+              {selectedDate === formatDateKey(new Date())
+                ? "Hoy no pasa el camión recolector"
+                : `El ${selectedDayName} no pasa el camión recolector`}
             </ThemedText>
           ) : null}
         </View>
