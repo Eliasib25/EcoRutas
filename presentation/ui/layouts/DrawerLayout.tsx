@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { DrawerActions } from "@react-navigation/native";
 import { useNavigation } from "expo-router";
 import React, { PropsWithChildren } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ThemedText from "../theme/components/themed-text";
 import ThemedView from "../theme/components/themed-view";
@@ -71,14 +71,16 @@ const DrawerLayout = ({
   return (
     <View className="flex-1 bg-light-background dark:bg-dark-background">
       <View className="w-full h-full">
-        <View style={styles.menuButton}>
-          <Ionicons
-            name="menu"
-            size={46}
-            color={primaryColor}
-            onPress={openMenu}
-          />
-        </View>
+        <Pressable
+          onPress={openMenu}
+          style={styles.menuButton}
+          className="flex-row items-center gap-2 p-2 bg-white/80 rounded-3xl dark:bg-gray-800/80"
+        >
+          <Ionicons name="menu" size={46} color={primaryColor} />
+          <ThemedText type="semi-bold" className="text-xl">
+            Menú
+          </ThemedText>
+        </Pressable>
         {children}
       </View>
     </View>
