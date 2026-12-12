@@ -55,7 +55,9 @@
       "expo-secure-store",
       "@react-native-firebase/app",
       "@react-native-firebase/messaging",
-      "./plugins/withNotifeeMavenRepo"
+      "./plugins/withNotifeeMavenRepo",
+      "expo-font",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
