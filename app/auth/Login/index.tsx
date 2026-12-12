@@ -1,10 +1,10 @@
-import CustomImage from "@/presentation/image/CustomImage";
-import ThemedButton from "@/presentation/theme/components/themed-button";
-import ThemedText from "@/presentation/theme/components/themed-text";
-import ThemedTextInput from "@/presentation/theme/components/themed-text-input";
-import { useThemeColor } from "@/presentation/theme/hooks/use-theme-color";
+import CustomImage from "@/presentation/ui/image/CustomImage";
+import ThemedButton from "@/presentation/ui/theme/components/themed-button";
+import ThemedText from "@/presentation/ui/theme/components/themed-text";
+import ThemedTextInput from "@/presentation/ui/theme/components/themed-text-input";
+import { useThemeColor } from "@/presentation/ui/theme/hooks/use-theme-color";
 import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
@@ -14,6 +14,8 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+import { useAuthStore } from "@/presentation/store/use-auth";
 
 interface FormData {
   usuario: string;
@@ -28,7 +30,7 @@ interface FormErrors {
 const Login = () => {
   const router = useRouter();
   const backgroundColor = useThemeColor({}, "background");
-  const textColor = useThemeColor({}, "text");
+  const { login, status } = useAuthStore();
 
   // Estados del formulario
   const [formData, setFormData] = useState<FormData>({
@@ -42,6 +44,13 @@ const Login = () => {
   });
 
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    if (status === "authenticated") {
+      router.replace("/(drawer)/map");
+    }
+  }, [router, status]);
 
   // Validar campo usuario
   const validateUsuario = (usuario: string): string => {
@@ -107,17 +116,16 @@ const Login = () => {
       return;
     }
 
-    // Simular petición
     setIsLoading(true);
+    setErrorMessage("");
     try {
-      // Simular delay de red (2 segundos)
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const result = await login(formData.usuario, formData.password);
+      if (!result.ok) {
+        setErrorMessage(result.message || "Usuario o contrasena incorrectos");
+        return;
+      }
 
-      // Aquí iría la lógica de autenticación real
-      console.log("Login exitoso con:", formData.usuario);
-
-      // Navegar a pantalla principal (una vez que esté disponible)
-      // router.push("/(tabs)/home");
+      router.replace("/(drawer)/map");
     } catch (error) {
       Alert.alert("Error", "Ocurrió un error al iniciar sesión");
     } finally {
@@ -127,11 +135,7 @@ const Login = () => {
 
   // Manejar navegación a registro
   const handleRegister = () => {
-    // router.push("/auth/Register");
-    Alert.alert(
-      "Información",
-      "La pantalla de registro se implementará próximamente",
-    );
+    router.push("/auth/Register");
   };
 
   return (
@@ -141,10 +145,18 @@ const Login = () => {
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
-        className="flex-1"
+        style={{ flex: 1 }}
       >
-        <ScrollView style={{ backgroundColor: backgroundColor }}>
-          <View className="items-center gap-6 mx-8 my-2">
+        <ScrollView
+          style={{ backgroundColor: backgroundColor }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: "center",
+            alignItems: "center",
+            marginHorizontal: 27,
+          }}
+        >
+          <View className="items-center w-full gap-6 mx-8 my-2">
             {/* Título */}
             <ThemedText type="h1" className="font-bold">
               INICIAR SESIÓN
@@ -203,6 +215,11 @@ const Login = () => {
 
             {/* Botón Entrar */}
             <View className="flex items-center w-full px-4">
+              {errorMessage ? (
+                <ThemedText className="mb-2 text-sm text-red-500">
+                  {errorMessage}
+                </ThemedText>
+              ) : null}
               <ThemedButton onPress={handleLogin} disabled={isLoading}>
                 {isLoading ? "Cargando..." : "Entrar"}
               </ThemedButton>

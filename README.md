@@ -1,50 +1,123 @@
-# Welcome to your Expo app 👋
+# EcoRutas
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicación móvil para mostrar las rutas y notificar la proximidad del servicio de recolección de basuras en el municipio de Sincelejo. Desarrollada con **React Native + Expo** y **TypeScript**.
 
-## Get started
+---
 
-1. Install dependencies
+## Requisitos
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+- Node.js >= 18
+- Dispositivo físico o emulador (Android/iOS)
+- Backend API, se encuentra en este enlace:
 
 ```bash
-npm run reset-project
+https://github.com/Eliasib25/apis-ecorutas.git
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+- Proyecto en Firebase con Realtime Database habilitado
 
-## Learn more
+---
 
-To learn more about developing your project with Expo, look at the following resources:
+## Configuración
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+1. Clona el repositorio y crea un archivo .env en la raiz del proyecto
 
-## Join the community
+2. Configura las variables en `.env` (copia el contenido del archivo .env.example):
 
-Join our community of developers creating universal apps.
+| Variable                      | Descripción                                            |
+| ----------------------------- | ------------------------------------------------------ |
+| `EXPO_PUBLIC_API_URL`         | URL base de la API backend                             |
+| `EXPO_PUBLIC_API_URL_IOS`     | URL para iOS (usa `localhost` si pruebas en simulador) |
+| `EXPO_PUBLIC_API_URL_ANDROID` | URL para Android (usa `10.0.2.2` para emulador)        |
+| `EXPO_PUBLIC_STAGE`           | Entorno (`dev`, `prod`, etc.)                          |
+| `EXPO_PUBLIC_FIREBASE_*`      | Credenciales de Firebase Web SDK                       |
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+**Las credenciales para firebase las enceuntras en el siguiente enlace:**
+
+```bash
+https://console.firebase.google.com/project/routes-9acfa/overview?hl=es-419
+```
+
+Estando allí, entra en cofiguración y luego en general. Dirigete a la sección inferior llamada Tus apps y da clic sobre **EcoRutas** en la sección **Apps web**, allí encontrarás el objeto de configuración **firebaseConfig**, en donde están las credenciales
+
+3. Agrega tu **API Key de Google Maps** en `app.json` (iOS y Android). **Omitir por ahora**
+
+4. Instala las dependencias:
+
+```bash
+npm install
+```
+
+5. Inicia la aplicación:
+
+```bash
+npm start
+```
+
+ó
+
+```bash
+npx expo start
+```
+
+---
+
+## Scripts disponibles
+
+| Comando             | Descripción                           |
+| ------------------- | ------------------------------------- |
+| `npm start`         | Inicia el servidor de desarrollo Expo |
+| `npm run android`   | Compila y ejecuta en Android          |
+| `npm run ios`       | Compila y ejecuta en iOS              |
+| `npm run web`       | Inicia versión web                    |
+| `npx expo prebuild` | Crea un prebuild del aplicativo       |
+
+---
+
+## Estructura del proyecto
+
+```
+EcoRutas/
+├── app/                  # Vistas / pantallas (enrutamiento basado en archivos de expo-router)
+│   ├── auth/             #   Pantallas de autenticación (Login, Register)
+│   └── (drawer)/         #   Pantallas protegidas con navegación tipo drawer (Mapa, Horarios, etc.)
+├── presentation/         # Componentes de UI y stores de estado (Zustand)
+│   ├── store/            #   Stores globales (auth, permisos)
+│   └── ui/               #   Componentes reutilizables (botones, inputs, dropdowns, etc.)
+├── core/                 # Lógica de negocio
+│   ├── actions/          #   Acciones (permisos de ubicación, etc.)
+│   ├── api/              #   Configuración de Axios e interceptores
+│   ├── auth/             #   Lógica de autenticación (login, registro, token)
+│   ├── config/           #   Configuración de Firebase
+│   ├── map/              #   Lógica de mapas y rutas en tiempo real (Firebase RTDB)
+│   ├── profile/          #   Gestión de perfil de usuario
+│   ├── query/            #   Configuración de TanStack Query
+│   ├── report/           #   Reporte de problemas
+│   ├── schedule/         #   Gestión de horarios de recolección
+│   └── zones/            #   Zonas de recolección
+├── constants/            # Constantes (colores, fuentes, tema)
+├── helpers/              # Utilidades y adaptadores (SecureStorage)
+├── infrastructure/       # Interfaces de infraestructura (permisos)
+├── assets/               # Recursos estáticos (imágenes, iconos)
+├── scripts/              # Scripts de utilidad (reset-project)
+├── android/              # Código nativo Android (generado por Expo)
+├── .env                  # Variables de entorno (no versionado)
+└── app.json              # Configuración de Expo
+```
+
+---
+
+## Tecnologías principales
+
+| Tecnología        | Uso                                 |
+| ----------------- | ----------------------------------- |
+| Expo SDK 54       | Framework base                      |
+| expo-router       | Enrutamiento basado en archivos     |
+| NativeWind v4     | Estilos con Tailwind CSS            |
+| TanStack Query    | Estado del servidor y caché         |
+| Zustand           | Estado global del cliente           |
+| Axios             | Cliente HTTP                        |
+| Firebase RTDB     | Seguimiento de rutas en tiempo real |
+| react-native-maps | Mapas con Google Maps               |
+| Formik + Yup      | Formularios y validación            |
+| expo-secure-store | Almacenamiento seguro de tokens     |

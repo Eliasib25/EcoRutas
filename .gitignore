@@ -31,7 +31,12 @@ yarn-error.*
 *.pem
 
 # local env files
-.env*.local
+.env
+
+# credential files
+google-services.json
+GoogleService-Info.plist
+
 
 # typescript
 *.tsbuildinfo
@@ -41,3 +46,7 @@ app-example
 # generated native folders
 /ios
 /android
+
+# agents
+.agents
+skills-lock.json

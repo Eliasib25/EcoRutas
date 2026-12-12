@@ -1,0 +1,12 @@
+export interface Profile {
+  identificationtype: string;
+  identification: string;
+  names: string;
+  lastnames: string;
+  email: string;
+  phone: string;
+  address: string;
+  neighborhood: string;
+  userName: string;
+  routesIdentification?: number;
+}
